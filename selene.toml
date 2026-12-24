@@ -1,0 +1,6 @@
+std = "roblox"
+exclude = ["src/ServerScriptService/Packages/*"]
+
+[lints]
+# Lune test files and Studio build tools reach for globals that are not in the Roblox std.
+mixed_table = "allow"

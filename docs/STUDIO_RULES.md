@@ -1,0 +1,24 @@
+# Working in Roblox Studio through MCP
+
+## Safety
+- Small edits only: one floor or one area per call. Big bulk edits crashed Studio in the last project.
+- Save after every finished edit. Announcing a save is not saving.
+- Never start a playtest on Fluxy's laptop. Tell him what to test.
+- Note the place version before any large change.
+
+## Scripts
+- src/ in the repo is the truth. A script changed in Studio is copied back the same session.
+- Required modules are cached. Require a fresh :Clone() after editing one.
+- execute_luau has its own module copies, so it cannot see live game state. Use the dev commands.
+- Before changing a player's saved values in a test, write down the old ones.
+
+## Map contract
+- Workspace.Map has the attributes WaterMin, WaterMax, WaterCabins and the folders Floor0..Floor3.
+- Every floor folder has the attributes Floor and SurfaceY and a Markers folder (names: see MapService).
+- The look can change freely. Do not rename or delete markers. Doors and gates are the parts in Markers.
+- Doors slide up by their own height, so they need space in the wall above them.
+- Two blocks must not share a face in the same plane, or they flicker.
+- BuildMap.floor(n) replaces the whole floor n, also changes made by hand.
+- BuildExterior steps replace their own model in Workspace.Exterior, also changes made by hand. They never touch Workspace.Map.
+- No Terrain ground near the building: WaterService writes voxels there. The outside ground is Parts.
+- The default Baseplate and SpawnLocation are in ServerStorage/_OldTemplate.

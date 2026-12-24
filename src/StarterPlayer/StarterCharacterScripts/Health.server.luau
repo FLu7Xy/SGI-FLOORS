@@ -1,0 +1,3 @@
+--!strict
+-- Replaces Roblox's default health regeneration script (same name on purpose).
+-- Health is handled by ServerScriptService/Services/PlayerService.

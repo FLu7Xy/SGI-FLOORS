@@ -1,0 +1,12 @@
+/build/*
+!/build/.gitkeep
+/sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+/FOR_SALE/

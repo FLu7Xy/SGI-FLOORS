@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Rojo: Serve",
+      "type": "process",
+      "command": "rojo",
+      "args": ["serve", "default.project.json"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Check: format + lint",
+      "type": "shell",
+      "command": "stylua --check src tools; selene src",
+      "problemMatcher": []
+    },
+    {
+      "label": "Check: simulated run",
+      "type": "shell",
+      "command": "rojo build default.project.json -o build/test.rbxl; lune run tools/tests/run",
+      "problemMatcher": []
+    }
+  ]
+}

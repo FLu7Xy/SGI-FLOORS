@@ -1,0 +1,58 @@
+# SGI FLOORS (working name)
+
+Co-op escape game for Roblox. A hotel run by the AI "SGI" floods from the pool in the middle. Charge 3 fuses per
+floor, survive, take the lift up. Built so far: ground floor + Section 1 (floors 1-3), all grey boxes.
+
+## First time on a PC
+
+1. Clone or pull this repo and open the folder in VS Code. Install the recommended extensions when it asks.
+2. In the VS Code terminal: `rokit install` (gets the exact Rojo, Selene, StyLua and Lune versions).
+3. Press **Ctrl+Shift+B** ("Rojo: Serve").
+4. In Studio open **SGI FLOORS**, open the Rojo plugin, press **Connect** and accept the changes.
+5. Save the place in Studio. Now press Play.
+
+Code goes one way: repo -> Studio. The map lives in the Studio place, not in Rojo.
+
+## Test shortcuts (Studio only)
+
+Start a playtest, switch the command bar to **Server** and run for example:
+
+```lua
+print(game.ServerStorage.Dev:Invoke("help"))
+game.ServerStorage.Dev:Invoke("god")       -- no damage, on/off
+game.ServerStorage.Dev:Invoke("solve")     -- solve the current puzzle
+game.ServerStorage.Dev:Invoke("skip")      -- end the charging or lift timer
+game.ServerStorage.Dev:Invoke("fuses")     -- all 3 fuses into the lift
+game.ServerStorage.Dev:Invoke("boss")      -- destroy the awake boss
+game.ServerStorage.Dev:Invoke("floor", 3)  -- jump to floor 3
+```
+
+## Where things are
+
+| Folder | What |
+| --- | --- |
+| `src/ReplicatedStorage/Shared/Config` | Every number and every text. Balance the game here |
+| `src/ServerScriptService/Services` | One service per system. `RunDirector` decides what happens when |
+| `src/StarterPlayer/StarterPlayerScripts/Controllers` | HUD, screens, SGI, effects, weapon input |
+| `tools/studio/BuildMap.luau` | Builds the grey-box map in Studio |
+| `tools/studio/BuildHall.luau` | Fills every floor: columns, balconies, ceiling lattice, plants, roof, lights |
+| `tools/studio/BuildExterior.luau` | Builds the outside: tower, glass base, park, city, evening light |
+| `tools/tests/run.luau` | Plays whole runs with bots, without Studio |
+| `docs/` | Game design, progress, Studio rules, assets, lessons |
+
+## Checks
+
+```txt
+stylua --check src tools
+selene src
+rojo build default.project.json -o build/test.rbxl
+lune run tools/tests/run          all scenarios (some minutes)
+lune run tools/tests/run solo     one scenario: solo, revive, drown, leaving, misuse, balance
+```
+
+## Rebuild the map (deletes hand-made changes on that floor!)
+
+Studio command bar, in edit mode: `require(game.ServerStorage.Tools.BuildMap:Clone()).floor(1)`
+and after that always `require(game.ServerStorage.Tools.BuildHall:Clone()).floor(1)`, because BuildMap replaces the whole floor
+
+Outside, one step at a time: `require(game.ServerStorage.Tools.BuildExterior:Clone()).ground()`, then `.base()`, `.tower(1, 14)`, `.park()`, `.city()`, `.sky()`
