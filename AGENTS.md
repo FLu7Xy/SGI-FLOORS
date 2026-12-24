@@ -17,7 +17,8 @@
 ## Git
 - Work in Fluxy's folder on his PC (SGI FLOORS). Never change the GitHub repo directly and never push.
 - When a change is ready, say which files changed and ask. Commit only after his yes, and only on his PC.
-- He presses Sync in VS Code himself. That is the only way anything gets to GitHub.
+- Commit straight to the main branch in his folder. No extra branches.
+- He uploads it himself: Sync in VS Code, or `git push` in PowerShell. That is the only way anything gets to GitHub.
 - No access to his folder? Say so and wait. Do not push as a way around it.
 
 ## Code
@@ -34,6 +35,13 @@
 ## Performance
 - Old phones are the target. Set a triangle budget before modelling anything that repeats.
 - Effects switch off with distance and have a light version for low graphics.
+
+## Working without VS Code
+- VS Code and Rojo are optional. Fluxy only needs Studio and the Claude desktop app open.
+- Change the file in src/ first, then put the same change into the open Studio place through MCP. src/ stays the truth.
+- Read the script back from Studio and compare it with the file before calling it done.
+- If Rojo is connected, do not write scripts into Studio as well. Rojo already does it.
+- If Fluxy edited a script in Studio, copy it back to src/ before changing it.
 
 ## Studio
 - Follow docs/STUDIO_RULES.md. Never start a playtest on Fluxy's laptop, it can crash. Tell him what to test.

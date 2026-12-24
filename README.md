@@ -3,7 +3,20 @@
 Co-op escape game for Roblox. A hotel run by the AI "SGI" floods from the pool in the middle. Charge 3 fuses per
 floor, survive, take the lift up. Built so far: ground floor + Section 1 (floors 1-3), all grey boxes.
 
-## First time on a PC
+## Everyday work without VS Code
+
+1. Open **SGI FLOORS** in Studio and keep the Claude desktop app open.
+2. Ask Claude for the change. It edits the file in this folder and puts the same change into Studio.
+3. Save the place, press Play and say what happened.
+4. Say yes to the commit. Claude commits to `main` in this folder.
+5. Upload it: **Sync** in VS Code, or in PowerShell:
+
+```powershell
+cd "G:\VSCODE\ROBLOX\SGI FLOORS"
+git push
+```
+
+## First time on a PC (with VS Code and Rojo)
 
 1. Clone or pull this repo and open the folder in VS Code. Install the recommended extensions when it asks.
 2. In the VS Code terminal: `rokit install` (gets the exact Rojo, Selene, StyLua and Lune versions).
