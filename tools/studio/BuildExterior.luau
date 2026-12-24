@@ -15,7 +15,9 @@ local LEVELS, SEGMENTS = 14, 9 -- tower rows, and columns per half
 local Y0, Y1 = 23.5, 640 -- the shell starts on the base's roof
 local HOLE = 80.5 -- outer face of the playable building
 local GRASS, ROAD, PAVE = -0.45, -0.28, -0.18 -- heights of the ground layers, never in one plane
-local RING = 470 -- ring road around the park
+local RING = 320 -- ring road around the park
+local EDGE = RING + 10 -- the grass ends here, then the city ground starts
+local FAR = EDGE + 250 -- end of the city ground, hidden behind the skyline cards
 
 local rgb = Color3.fromRGB
 local C = {
@@ -178,66 +180,45 @@ local function grown(points, by)
 	return list
 end
 
+-- Nobody can walk out here, so it is as small as the view from the windows allows. One layer of ground, no overlaps.
 function X.ground()
 	local m, root = step("Ground")
-	local far = 1000
+	local grass = EDGE - HOLE
 	for _, side in { -1, 1 } do
-		for _, r in
-			{
-				{ side * (far + HOLE) / 2, 0, far - HOLE, HOLE * 2 },
-				{ -far / 2, side * (far + HOLE) / 2, far, far - HOLE },
-				{ far / 2, side * (far + HOLE) / 2, far, far - HOLE },
-			}
-		do
-			tiles(m, "Grass", V3(r[3], 1, r[4]), CF(r[1], GRASS - 0.5, r[2]), C.Grass, M.Grass)
-		end
-	end
-	-- city ground outside the ring road
-	local edge = RING + 40
-	for _, side in { -1, 1 } do
-		local sideways = CF(side * (far + edge) / 2, ROAD - 0.9, 0)
-		tiles(m, "CityGround", V3(far - edge, 1, far * 2), sideways, C.City, M.Concrete)
-		local ahead = CF(0, ROAD - 0.9, side * (far + edge) / 2)
-		tiles(m, "CityGround", V3(edge * 2, 1, far - edge), ahead, C.City, M.Concrete)
+		tiles(m, "Grass", V3(grass, 1, HOLE * 2), CF(side * (HOLE + grass / 2), GRASS - 0.5, 0), C.Grass, M.Grass)
+		tiles(m, "Grass", V3(EDGE * 2, 1, grass), CF(0, GRASS - 0.5, side * (HOLE + grass / 2)), C.Grass, M.Grass)
+		local out = side * (EDGE + FAR) / 2
+		tiles(m, "CityGround", V3(FAR - EDGE, 1, FAR * 2), CF(out, GRASS - 0.5, 0), C.City, M.Concrete)
+		tiles(m, "CityGround", V3(EDGE * 2, 1, FAR - EDGE), CF(0, GRASS - 0.5, out), C.City, M.Concrete)
 		-- ring road and the avenues into the city
 		tiles(m, "Road", V3(7, 1, RING * 2 + 7), CF(side * RING, ROAD - 0.5, 0), C.Asphalt, M.Asphalt)
 		tiles(m, "Road", V3(RING * 2 - 7, 1, 7), CF(0, ROAD - 0.5, side * RING), C.Asphalt, M.Asphalt)
+		local long = FAR - RING - 3.5
+		local middle = side * (RING + 3.5 + long / 2)
 		for _, x in { -RING, RING } do
-			tiles(m, "Road", V3(7, 1, 520), CF(x, ROAD - 0.5, side * (RING + 263.5)), C.Asphalt, M.Asphalt)
-			tiles(m, "Road", V3(520, 1, 7), CF(side * (RING + 263.5), ROAD - 0.5, x), C.Asphalt, M.Asphalt)
+			tiles(m, "Road", V3(7, 1, long), CF(x, ROAD - 0.5, middle), C.Asphalt, M.Asphalt)
+			tiles(m, "Road", V3(long, 1, 7), CF(middle, ROAD - 0.5, x), C.Asphalt, M.Asphalt)
 		end
 	end
 	-- driveway: from the ring road to the entrance and along the front
-	part(m, "Road", V3(6, 1, 241), CF(0, ROAD - 0.5, 346), C.Asphalt, M.Asphalt, true)
+	local drive = RING - 3.5 - 225
+	part(m, "Road", V3(6, 1, drive), CF(0, ROAD - 0.5, 225 + drive / 2), C.Asphalt, M.Asphalt, true)
 	tiles(m, "Road", V3(RING * 2 - 7, 1, 6), CF(0, ROAD - 0.5, 222), C.Asphalt, M.Asphalt)
-	for i = 0, 5 do
-		part(m, "Line", V3(0.2, 0.1, 5), CF(0, ROAD + 0.02, 258 + i * 34), C.White, nil, false)
+	for i = 0, 2 do
+		part(m, "Line", V3(0.2, 0.1, 5), CF(0, ROAD + 0.02, 240 + i * 30), C.White, nil, false)
 	end
-	for i = -8, 8 do
+	for i = -5, 5 do
 		if i ~= 0 then
-			part(m, "Line", V3(5, 0.1, 0.2), CF(i * 50, ROAD + 0.02, RING), C.White, nil, false)
 			part(m, "Line", V3(5, 0.1, 0.2), CF(i * 50, ROAD + 0.02, 222), C.White, nil, false)
 		end
 	end
-	for i = -3, 3 do
-		part(m, "Crossing", V3(0.5, 0.1, 2.6), CF(i * 0.85, ROAD + 0.03, 462), C.White, nil, false)
-	end
 	plate(m, "Plaza", grown(BASE, 26), PAVE, 2, C.Stone, M.Pavement)
-	-- lawns in front, cut by diagonal paths
+	-- lawns in front, and one path around the sides and the back
 	for _, side in { -1, 1 } do
-		part(m, "Lawn", V3(150, 1, 150), CF(side * 120, GRASS - 0.15, 345), C.Lawn, M.Grass, true)
-		part(
-			m,
-			"Path",
-			V3(2.5, 1, 250),
-			CF(side * 262, PAVE - 0.6, 345) * CFrame.Angles(0, side * 0.62, 0),
-			C.Stone,
-			M.Pavement,
-			true
-		)
-		part(m, "Path", V3(2.5, 1, 250), CF(side * 330, PAVE - 0.55, -120), C.Stone, M.Pavement, true)
+		part(m, "Lawn", V3(150, 1, 72), CF(side * 120, GRASS - 0.15, 270), C.Lawn, M.Grass, true)
+		tiles(m, "Path", V3(2.5, 1, 464), CF(side * 262, PAVE - 0.55, -13), C.Stone, M.Pavement)
 	end
-	part(m, "Path", V3(250, 1, 2.5), CF(0, PAVE - 0.65, -330), C.Stone, M.Pavement, true)
+	tiles(m, "Path", V3(521.5, 1, 2.5), CF(0, PAVE - 0.55, -243.75), C.Stone, M.Pavement)
 	finish(m, root)
 end
 
@@ -473,7 +454,7 @@ local function tree(m, x, z, s, r)
 	local green =
 		C.Grass:Lerp(if r:NextNumber() < 0.5 then rgb(52, 92, 58) else rgb(128, 150, 70), r:NextNumber() * 0.7)
 	local at = CF(x * SCALE, GRASS * SCALE, z * SCALE) * CFrame.Angles(0, r:NextNumber() * 6, 0)
-	part(m, "Trunk", V3(s * 0.12, s * 0.5, s * 0.12), at * CF(0, s * 0.25, 0), C.Trunk, nil, true)
+	part(m, "Trunk", V3(s * 0.12, s * 0.5, s * 0.12), at * CF(0, s * 0.25, 0), C.Trunk)
 	part(m, "Leaves", V3(s * 0.72, s * 0.42, s * 0.72), at * CF(0, s * 0.55, 0), green, M.Grass)
 	part(
 		m,
@@ -487,41 +468,39 @@ end
 
 -- True when a point is on a road, a path or the plaza.
 local function busy(x, z, gap)
-	local ax, az = math.abs(x), math.abs(z)
+	local ax = math.abs(x)
 	return (ax < 206 + gap and z < 196 + gap and z > -160 - gap) -- plaza
 		or math.abs(z - 222) < 18 + gap
-		or (ax < 190 + gap and z > 200)
-		or math.abs(ax - 330) < 8 + gap and z < 196 and z > -436
-		or math.abs(z + 330) < 8 + gap and ax < 345
-		or math.abs(ax - (262 + (z - 345) * 0.714)) < 12 + gap and z > 240 -- diagonal paths
-		or ax > RING - 24 - gap
-		or az > RING - 24 - gap
+		or (ax < 200 and z > 200) -- lawns and driveway
+		or (math.abs(ax - 262) < 4 + gap and z < 222 and z > -246)
+		or (math.abs(z + 244) < 4 + gap and ax < 262)
 end
 
+-- Scenery behind glass: no collisions, no shadows and no real lights.
 function X.park()
 	local m, root = step("Park")
 	local r = Random.new(7)
+	local reach = RING - 14
 	local planted = 0
 	for _ = 1, 1800 do
-		if planted >= 260 then
+		if planted >= 90 then
 			break
 		end
-		local x, z = r:NextNumber(-440, 440), r:NextNumber(-440, 440)
-		if not busy(x, z, 12) then
+		local x, z = r:NextNumber(-reach, reach), r:NextNumber(-reach, reach)
+		if not busy(x, z, 6) then
 			planted += 1
 			tree(m, x, z, r:NextNumber(60, 140), r)
 		end
 	end
 	for _, side in { -1, 1 } do
-		for i = 0, 4 do -- hedges along the driveway
+		for i = 0, 1 do -- hedges along the driveway
 			part(
 				m,
 				"Hedge",
-				V3(8, 8, 220),
-				CF(side * 4.6 * SCALE, GRASS * SCALE + 2.5, (262 + i * 36) * SCALE),
+				V3(8, 8, 270),
+				CF(side * 4.6 * SCALE, GRASS * SCALE + 2.5, (252 + i * 38) * SCALE),
 				C.Grass:Lerp(rgb(40, 80, 50), 0.4),
-				M.Grass,
-				true
+				M.Grass
 			)
 		end
 		for i = 0, 2 do -- row of trees in front of the glass
@@ -530,23 +509,16 @@ function X.park()
 	end
 	local lamps = {}
 	for i = -3, 3 do
-		table.insert(lamps, { i * 62 + 31, 246, 0 })
-		table.insert(lamps, { i * 120, RING - 30, 0 })
+		table.insert(lamps, { i * 62 + 31, 230 })
 	end
 	for i = 0, 3 do
-		table.insert(lamps, { 316, 130 - i * 130, math.pi / 2 })
-		table.insert(lamps, { -316, 130 - i * 130, -math.pi / 2 })
+		table.insert(lamps, { 256, 130 - i * 110 })
+		table.insert(lamps, { -256, 130 - i * 110 })
 	end
-	for i, l in lamps do
-		local at = CF(l[1] * SCALE, GRASS * SCALE, l[2] * SCALE) * CFrame.Angles(0, l[3], 0)
-		part(m, "LampPost", V3(1.2, 26, 1.2), at * CF(0, 13, 0), C.Dark, nil, true)
-		part(m, "LampArm", V3(1, 1, 8), at * CF(0, 25.6, -4), C.Dark)
-		local head = part(m, "LampHead", V3(2.4, 0.8, 4), at * CF(0, 24.8, -7), C.Lamp, M.Neon)
-		if i % 2 == 1 then
-			local light = Instance.new("PointLight")
-			light.Color, light.Range, light.Brightness = C.Lamp, 60, 1.6
-			light.Parent = head
-		end
+	for _, l in lamps do
+		local at = CF(l[1] * SCALE, GRASS * SCALE, l[2] * SCALE)
+		part(m, "LampPost", V3(1.2, 26, 1.2), at * CF(0, 13, 0), C.Dark)
+		part(m, "LampHead", V3(3.4, 2.4, 3.4), at * CF(0, 27.2, 0), C.Lamp, M.Neon)
 	end
 	local paints = { rgb(200, 70, 60), rgb(225, 228, 232), rgb(60, 80, 110), rgb(230, 180, 70), rgb(50, 54, 60) }
 	for i, c in
@@ -555,17 +527,12 @@ function X.park()
 			{ -60, 223.4, -1 },
 			{ 90, 220.6, 1 },
 			{ 190, 223.4, -1 },
-			{ -300, 223.4, -1 },
-			{ -1.5, 300, 2 },
-			{ 1.5, 380, -2 },
-			{ -200, RING - 1.7, 1 },
-			{ 60, RING + 1.7, -1 },
-			{ 260, RING - 1.7, 1 },
+			{ -1.5, 280, 2 },
 		}
 	do
 		local turn = if math.abs(c[3]) == 1 then c[3] * math.pi / 2 else (if c[3] > 0 then 0 else math.pi)
 		local at = CF(c[1] * SCALE, ROAD * SCALE, c[2] * SCALE) * CFrame.Angles(0, turn, 0)
-		part(m, "Car", V3(6.4, 2.4, 14), at * CF(0, 2, 0), paints[i % #paints + 1], nil, true)
+		part(m, "Car", V3(6.4, 2.4, 14), at * CF(0, 2, 0), paints[i])
 		part(m, "CarTop", V3(5.6, 2, 7), at * CF(0, 4.2, 0.6), C.Dark, M.Glass)
 		part(m, "CarFront", V3(5.6, 0.7, 0.3), at * CF(0, 2.2, -7.1), C.Lamp, M.Neon)
 		part(m, "CarBack", V3(5.6, 0.7, 0.3), at * CF(0, 2.2, 7.1), rgb(255, 50, 40), M.Neon)
@@ -573,6 +540,7 @@ function X.park()
 	m.Parent = root
 end
 
+-- Two rows of blocks along the ring road, then flat cards. That is all a window shows.
 function X.city()
 	local m, root = step("City")
 	local r = Random.new(21)
@@ -580,56 +548,38 @@ function X.city()
 	-- One block with floor slabs sticking out: reads as a building for 12 triangles per piece.
 	local function building(x, z, w, d, h, far, bands)
 		local color = rgb(96, 116, 126):Lerp(haze, far):Lerp(rgb(206, 178, 146), r:NextNumber() * 0.3)
-		local at = CF(x, ROAD, z)
-		part(m, "Building", V3(w, h, d), at * CF(0, h / 2, 0), color, nil, true)
+		local at = CF(x, GRASS, z)
+		part(m, "Building", V3(w, h, d), at * CF(0, h / 2, 0), color)
 		for i = 1, bands do
-			local y = h * (i - 0.3) / bands
 			local lit = r:NextNumber() < 0.22
 			part(
 				m,
 				"Band",
 				V3(w + 3, h / bands * 0.3, d + 3),
-				at * CF(0, y, 0),
+				at * CF(0, h * (i - 0.3) / bands, 0),
 				if lit then C.Warm:Lerp(color, 0.45) else color:Lerp(C.White, 0.35)
 			)
 		end
-		if bands > 3 then
-			part(m, "RoofBox", V3(w * 0.4, 5, d * 0.4), at * CF(w * 0.1, h + 2.5, 0), color:Lerp(C.Dark, 0.3))
-		end
 	end
-	local function free(x, z, w)
-		local gap = 26 + w / 2
-		return math.abs(math.abs(x) - RING) > gap
-			and math.abs(math.abs(z) - RING) > gap
-			and (math.abs(x) > RING + gap or math.abs(z) > RING + gap)
-	end
-	for x = -1020, 1020, 136 do
-		for z = -1020, 1020, 136 do
-			local distance = math.max(math.abs(x), math.abs(z))
-			local w, d = r:NextNumber(62, 96), r:NextNumber(62, 96)
-			local px, pz = x + r:NextNumber(-14, 14), z + r:NextNumber(-14, 14)
-			local h, skip = r:NextNumber(), r:NextNumber()
-			-- further out the city thins out, only what fills the skyline stays
-			if free(px, pz, 96) and distance > 540 and skip > (if distance > 800 then 0.5 else 0.08) then
-				local near = distance < 720
-				building(
-					px,
-					pz,
-					w,
-					d,
-					(if near then 60 else 80) + h * h * (if near then 120 else 160),
-					if near then 0.15 else 0.5,
-					if near then 5 else 3
-				)
+	-- `along` runs beside the ring road, `out` away from it. The four turns are the four sides of the park.
+	local function row(out, spots, low, high, far, bands)
+		for turn = 0, 3 do
+			local face = CFrame.Angles(0, turn * math.pi / 2, 0)
+			for _, along in spots do
+				local at = face * V3(along + r:NextNumber(-6, 6), 0, out + r:NextNumber(-6, 6))
+				local h = r:NextNumber()
+				building(at.X, at.Z, r:NextNumber(60, 84), r:NextNumber(60, 84), low + h * h * high, far, bands)
 			end
 		end
 	end
-	building(660, -640, 170, 110, 250, 0.35, 12) -- the big neighbour
-	-- 2D skyline: thin cards far away
-	for i = 1, 40 do
-		local angle = i / 40 * math.pi * 2
-		local distance = r:NextNumber(1250, 1400)
-		local h, w = r:NextNumber(80, 150), r:NextNumber(110, 220)
+	row(400, { -240, -120, 0, 120, 240, 400 }, 45, 85, 0.15, 4) -- the 400 is the corner block
+	row(508, { -185, -62, 62, 185 }, 75, 110, 0.5, 2)
+	-- 2D skyline: thin cards behind the ground
+	local cards = 28
+	for i = 1, cards do
+		local angle = i / cards * math.pi * 2
+		local distance = r:NextNumber(690, 740)
+		local h, w = r:NextNumber(70, 125), r:NextNumber(90, 165)
 		part(
 			m,
 			"Skyline",

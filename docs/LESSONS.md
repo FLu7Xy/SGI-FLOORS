@@ -12,3 +12,4 @@
 - 2026-12-24: Stations in a row next to each other did not match the drawing. Check positions against Fluxy's drawing before building, not only the order.
 - 2026-12-24: Read the whole output of the type checker, not only the end. One warning went into a commit that way.
 - 2026-12-24: The type checker thinks the second value of `a, b = f(), f()` can be nil when a and b live outside the function. Use two lines.
+- 2026-12-24: One before/after reading of the render stats was wrong by up to 40%. Warm up every view first, then switch the thing on and off several times in the same run.
