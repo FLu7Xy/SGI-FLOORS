@@ -13,6 +13,7 @@ export type Weapon = {
 	ReloadSeconds: number?,
 	Color: Color3,
 	Size: Vector3,
+	Hold: Vector3?, -- moves the model so that its grip sits in the hand
 }
 
 local weapons: { [string]: Weapon } = {
@@ -38,6 +39,7 @@ local weapons: { [string]: Weapon } = {
 		ReloadSeconds = 1.6,
 		Color = Color3.fromRGB(255, 190, 70),
 		Size = Vector3.new(0.6, 0.9, 2.6),
+		Hold = Vector3.new(0, 0.42, 0.35),
 	},
 }
 

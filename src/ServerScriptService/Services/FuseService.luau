@@ -9,6 +9,7 @@ local Net = require(Shared.Net)
 local RunConfig = require(Shared.Config.RunConfig)
 local RunState = require(Shared.RunState)
 local MapService = require(script.Parent.MapService)
+local ModelService = require(script.Parent.ModelService)
 local PlayerService = require(script.Parent.PlayerService)
 
 local FuseService = {}
@@ -25,7 +26,8 @@ local panelPrompts: { [number]: ProximityPrompt } = {}
 local insertedListener: (number) -> () = function(_total) end
 local folder: Folder
 
-local function makePart(position: Vector3): BasePart
+-- Stands upright at `spot`. Loose fuses are carried, the others float where they are.
+local function makePart(spot: CFrame, loose: boolean): BasePart
 	local part = Instance.new("Part")
 	part.Name = "Fuse"
 	part.Shape = Enum.PartType.Cylinder
@@ -34,8 +36,11 @@ local function makePart(position: Vector3): BasePart
 	part.Material = Enum.Material.Neon
 	part.CanCollide = false
 	part.CanQuery = false
-	part.Anchored = true
-	part.CFrame = CFrame.new(position) * CFrame.Angles(0, 0, math.pi / 2)
+	part.CanTouch = false
+	part.Massless = true
+	part.Anchored = not loose
+	part.CFrame = spot * CFrame.Angles(0, 0, math.pi / 2)
+	ModelService.dress("Fuse", part, CFrame.Angles(0, 0, -math.pi / 2))
 	return part
 end
 
@@ -64,7 +69,7 @@ local function place(fuse: Fuse, state: string, position: Vector3)
 	clearModel(fuse)
 	fuse.State = state
 	fuse.Carrier = nil
-	local part = makePart(position)
+	local part = makePart(CFrame.new(position), false)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Take fuse"
 	prompt.ObjectText = "Charged fuse"
@@ -94,10 +99,7 @@ function take(player: Player, fuse: Fuse)
 	local slot = #carriedBy(player)
 	fuse.State = "Carried"
 	fuse.Carrier = player
-	local part = makePart(root.Position)
-	part.Anchored = false
-	part.Massless = true
-	part.CFrame = root.CFrame * CFrame.new(-0.9 + slot * 0.9, 0.4, 1.1) * CFrame.Angles(0, 0, math.pi / 2)
+	local part = makePart(root.CFrame * CFrame.new(-0.9 + slot * 0.9, 0.4, 1.1), true)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = root
 	weld.Part1 = part

@@ -10,6 +10,7 @@ local WeaponConfig = require(Shared.Config.WeaponConfig)
 local DataService = require(script.Parent.DataService)
 local EnemyService = require(script.Parent.EnemyService)
 local MapService = require(script.Parent.MapService)
+local ModelService = require(script.Parent.ModelService)
 local PlayerService = require(script.Parent.PlayerService)
 
 local CombatService = {}
@@ -45,6 +46,7 @@ local function showWeapon(player: Player, character: Model, weaponId: string)
 	weld.Part0 = hand
 	weld.Part1 = part
 	weld.Parent = part
+	ModelService.dress(weaponId, part, CFrame.new(weapon.Hold or Vector3.zero))
 	part.Parent = character
 	player:SetAttribute("Weapon", weaponId)
 end

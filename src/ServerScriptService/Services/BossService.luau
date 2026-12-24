@@ -190,7 +190,7 @@ function BossService.place(floor: number, bossId: string, players: number)
 	local spot = Vector3.new(marker.Position.X, surfaceY, marker.Position.Z)
 	local robot = EnemyService.add(bossId, config, health, spot, true)
 	EnemyService.face(robot, robot.Root.Position + marker.CFrame.LookVector * 10)
-	robot.Root.Color = robot.Color:Lerp(Color3.new(0, 0, 0), 0.6)
+	EnemyService.setMood(robot, "Sleep")
 	local current: Fight = {
 		Robot = robot,
 		Config = config,
@@ -228,7 +228,7 @@ function BossService.wake()
 	end
 	local robot = current.Robot
 	robot.Awake = true
-	robot.Root.Color = robot.Color
+	EnemyService.setMood(robot, "Calm")
 	robot.Root.Anchored = false
 	robot.Root:SetNetworkOwner(nil)
 	robot.Model:SetAttribute("Awake", true)
@@ -254,6 +254,7 @@ local function startCast(current: Fight, target: BasePart, now: number)
 				current.ResolveAt = now + warning
 				current.Resolve = resolve
 				current.Robot.Mover:stop()
+				EnemyService.setMood(current.Robot, "Attack")
 				return
 			end
 		end
@@ -300,6 +301,7 @@ function BossService.step(_deltaTime: number)
 		if now >= current.ResolveAt then
 			local resolve = current.Resolve
 			current.ResolveAt, current.Resolve = nil, nil
+			EnemyService.setMood(robot, "Calm")
 			local rate = if current.Enraged then current.Config.EnrageRate or 1 else 1
 			current.NextAbility = now + current.Config.AbilityEvery * rate
 			if resolve then

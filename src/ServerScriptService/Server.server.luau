@@ -48,7 +48,7 @@ RunService.Heartbeat:Connect(function(deltaTime: number)
 	EnemyService.step(deltaTime)
 	BossService.step(deltaTime)
 	ProjectileService.step(deltaTime)
-	WaterService.step(deltaTime)
+	WaterService.step(deltaTime, PlayerService.lowest())
 	sinceSlow += deltaTime
 	if sinceSlow >= SLOW_STEP then
 		PlayerService.step(sinceSlow, RunDirector.surfaceY())

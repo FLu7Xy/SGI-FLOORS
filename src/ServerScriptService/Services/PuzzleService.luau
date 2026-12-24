@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PuzzleConfig = require(Shared.Config.PuzzleConfig)
 local PuzzleLogic = require(Shared.Util.PuzzleLogic)
+local ModelService = require(script.Parent.ModelService)
 local PlayerService = require(script.Parent.PlayerService)
 
 local PuzzleService = {}
@@ -100,6 +101,7 @@ local function buildBreakers(puzzle: Active, anchor: CFrame)
 		local x = (index - (count + 1) / 2) * 6
 		local stand =
 			block(puzzle.Folder, "Breaker" .. index, Vector3.new(2.6, 4, 1.6), anchor * CFrame.new(x, 2, 4), IDLE)
+		ModelService.dress("Breaker", stand, CFrame.new(0, -2, 0) * CFrame.Angles(0, math.pi, 0))
 		local lamp = block(puzzle.Folder, "Lamp" .. index, Vector3.new(2, 1, 1), anchor * CFrame.new(x, 4.6, 4), OFF)
 		lamp.Material = Enum.Material.Neon
 		lamp:SetAttribute("Lamp", true)
@@ -179,6 +181,7 @@ local function buildSequence(puzzle: Active, anchor: CFrame, length: number)
 		local x = (index - (config.Pillars + 1) / 2) * 7
 		local stand =
 			block(puzzle.Folder, "Pillar" .. index, Vector3.new(3, 3, 3), anchor * CFrame.new(x, 1.5, 4), IDLE)
+		ModelService.dress("Pillar", stand, CFrame.new(0, -1.5, 0))
 		local top =
 			block(puzzle.Folder, "Top" .. index, Vector3.new(3, 2, 3), anchor * CFrame.new(x, 4, 4), COLOURS[index])
 		tops[index] = top

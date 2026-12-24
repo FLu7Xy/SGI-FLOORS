@@ -1,6 +1,8 @@
 --!strict
--- Grey-box robot bodies. The body block is the HumanoidRootPart, everything else is decoration welded to it.
--- Replace this module when real models arrive: keep the PrimaryPart, the Humanoid and the "Eye" part.
+-- Robot bodies. The body block is the HumanoidRootPart and the hit box, the model hangs on it (see ModelService).
+-- Without a model (headless test, new robots) a simple grey-box body is built from blocks.
+
+local ModelService = require(script.Parent.ModelService)
 
 local RobotBody = {}
 
@@ -34,21 +36,7 @@ local function decoration(
 	return part
 end
 
-function RobotBody.create(name: string, look: Look, boss: boolean): (Model, Humanoid, BasePart)
-	local model = Instance.new("Model")
-	model.Name = name
-	local size = look.Size
-	local dark = look.Color:Lerp(Color3.new(0, 0, 0), 0.55)
-
-	local root = Instance.new("Part")
-	root.Name = "HumanoidRootPart"
-	root.Size = size
-	root.Color = look.Color
-	root.Material = Enum.Material.SmoothPlastic
-	root.CollisionGroup = "Robots"
-	root.Parent = model
-	model.PrimaryPart = root
-
+local function greyBox(model: Model, root: BasePart, size: Vector3, dark: Color3, boss: boolean)
 	local eye = decoration(
 		model,
 		root,
@@ -66,6 +54,27 @@ function RobotBody.create(name: string, look: Look, boss: boolean): (Model, Huma
 		decoration(model, root, "ArmR", arm, CFrame.new(size.X * 0.65, 0, -size.Z * 0.15), dark)
 		local crown = Vector3.new(size.X * 0.7, size.Y * 0.16, size.Z * 0.7)
 		decoration(model, root, "Crown", crown, CFrame.new(0, size.Y * 0.58, 0), dark)
+	end
+end
+
+function RobotBody.create(name: string, look: Look, boss: boolean): (Model, Humanoid, BasePart)
+	local model = Instance.new("Model")
+	model.Name = name
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- all pieces arrive together
+	local size = look.Size
+	local dark = look.Color:Lerp(Color3.new(0, 0, 0), 0.55)
+
+	local root = Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Size = size
+	root.Color = look.Color
+	root.Material = Enum.Material.SmoothPlastic
+	root.CollisionGroup = "Robots"
+	root.Parent = model
+	model.PrimaryPart = root
+
+	if not ModelService.dress(name, root, CFrame.new(0, -HIP - size.Y / 2, 0)) then
+		greyBox(model, root, size, dark, boss)
 	end
 
 	local humanoid = Instance.new("Humanoid")

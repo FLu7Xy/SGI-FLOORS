@@ -9,6 +9,7 @@
 -- TimerLabel, TimerEnd, TimerTotal   the bar under the objective ("" = hidden)
 -- BoardEnd         when the lift leaves (0 = nobody inside)
 -- WaterFrom, WaterTo, WaterStart, WaterDuration   see Util/WaterMath
+-- WaterWet         true = Terrain water under the floors too, false = clients show flat sheets there
 -- FloorY           surface height of the current floor
 -- BossName, BossHealth, BossMaxHealth   ("" = no boss bar)
 

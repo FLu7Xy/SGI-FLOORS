@@ -45,7 +45,6 @@ export type Robot = {
 
 local THINK_SECONDS = 0.13
 local SAME_FLOOR = 24 -- height difference that still counts as the same floor
-local WARNING_COLOR = Color3.fromRGB(255, 90, 60)
 
 local robots: { Robot } = {}
 local queue: { { Kind: string, At: number } } = {}
@@ -142,6 +141,11 @@ function EnemyService.spawn(kind: string, position: Vector3): Robot
 	return robot
 end
 
+-- "Sleep", "Calm" or "Attack". Clients show it with eyes, arms and a red outline (RobotController).
+function EnemyService.setMood(robot: Robot, mood: string)
+	robot.Model:SetAttribute("Mood", mood)
+end
+
 function EnemyService.remove(robot: Robot)
 	if robot.Dead then
 		return
@@ -236,7 +240,7 @@ end
 local function strike(robot: Robot, config: EnemyConfig.Enemy)
 	robot.StrikeAt = nil
 	robot.NextAttack = os.clock() + config.Cooldown
-	robot.Root.Color = robot.Color
+	EnemyService.setMood(robot, "Calm")
 	local target = robot.Target
 	local root = target and PlayerService.root(target)
 	if not target or not root or not PlayerService.isAlive(target) then
@@ -286,7 +290,7 @@ local function think(robot: Robot, config: EnemyConfig.Enemy, now: number)
 		end
 		if now >= robot.NextAttack then
 			robot.StrikeAt = now + config.WindUp
-			robot.Root.Color = WARNING_COLOR
+			EnemyService.setMood(robot, "Attack")
 			EnemyService.face(robot, root.Position)
 		end
 	else

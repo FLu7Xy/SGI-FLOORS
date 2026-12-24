@@ -1127,15 +1127,18 @@ function scenarios.drown()
 	bot.Options.Idle = true
 	bot.Options.Sinks = true
 	WaterService.riseTo(192 + 186, 5)
-	local tookAir = false
+	check(RunState.get("WaterWet") == false, "expensive water is drawn although nobody can reach it")
+	local tookAir, wet = false, false
 	check(
 		runUntil(120, function()
 			tookAir = tookAir or (bot.Player:GetAttribute("Oxygen") or 1) < 0.5
+			wet = wet or RunState.get("WaterWet") == true
 			return RunState.get("Phase") == "Defeat"
 		end),
 		"drowning does not end the run"
 	)
 	check(tookAir, "oxygen never went down")
+	check(wet, "a sinking player has no water to swim in")
 	check(
 		runUntil(20, function()
 			return RunState.get("Phase") == "Lobby" and PlayerService.isAlive(bot.Player)

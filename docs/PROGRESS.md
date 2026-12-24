@@ -1,21 +1,22 @@
 # Progress
 
 ## Now
-- Working on: first playable grey box, ground floor + Section 1
-- Next exact step: Fluxy syncs with Rojo and plays floor 1 alone on PC, then on a phone
+- Working on: walls with one glass band and the yellow jungle light with blue haze are in. Next: movement tool, then test, animations
+- Next exact step: Fluxy looks at the new floors, then the first movement tool (fast shoes)
 - Blocked by: nothing
 
 ## State of each system
 | System | State | Last real playtest | Notes |
 | --- | --- | --- | --- |
 | Project setup (Rojo, tools, checks) | built | - | First sync on the laptop still open |
-| Map ground + floors 1-3 | built in Studio | never | Colony version: 1280 x 1280, 192 high, pool 600 wide, no barriers, stations on three arms, always loaded (Persistent). Whole place 7,240 parts, 109 lights. One water layer takes about 2 ms to draw in Studio on Fluxy's laptop |
-| Outside: tower, base, park, city | built, looked at in Studio | never | Rough version from Fluxy's reference picture. Made compact: ring road at 2,560 studs, 40 blocks + 28 skyline cards. City, park and ground 648 parts (were 1,726), no collisions or shadows on city and park. Skyline cards look like cards from high above, so take pictures from low down. Phone speed not measured |
+| Map ground + floors 1-3 | V1 look, built in Studio | Fluxy, before the V1 look | Solarpunk after Fluxy's references: waterfalls, giant tree, treehouses, farm towers, open rooms, hotel tile floor, star orbs, desks, effects, golden hour. No window walls. 1280 x 1280, 192 high, pool 600 wide, stations on three arms, always loaded (Persistent). Outer walls solid below and above, glass in the middle. Whole place about 8,200 parts, 157 lights. Draw cost in Studio with FloorController at phone range, triangles / draw calls, without robots: lobby 281,000 / 445 to 555, floor 1 up to 257,000 / 420, over the pool 197,000 / 260, arena 60,000 / 171, floor 3 153,000 / 294. About 118,000 of the lobby is the Terrain water in the pool |
+| Drawing less (FloorController, ViewConfig) | built, tried in edit mode | never | Hides rooms of floors nobody can see into and small plants far away, on the player's own screen only |
+| Outside: tower, base, park, city | V1 look, built in Studio | - | Tower is 30 meshes (was 880 parts). City, park and ground stay small, no collisions or shadows on city and park. Skyline cards look like cards from high above, so take pictures from low down. Phone speed not measured |
 | Run loop, stations, gates, lifts | built, simulated | never | Bots finish all 3 floors |
-| Water, swimming, oxygen | built, height checked in Studio | never | Swimming itself never tried |
+| Water, swimming, oxygen | built, simulated | - | Under the floors there is only real water while somebody can swim there, else flat sheets (WaterController). Never seen in a running game |
 | Puzzles (3 kinds) | built, simulated | never | |
-| Robots and waves | built, simulated | never | Walking and pathfinding never tried in the real engine |
-| Bosses (3) | built, simulated | never | |
+| Robots and waves | V1 models, simulated | - | Moving blades, drum, arms by code (RobotController). Walking and pathfinding with the models not seen yet |
+| Bosses (3) | V1 models, simulated | - | Same. Arms rise before an attack |
 | Weapons, touch and gamepad input | built | never | Client side, not covered by the simulator |
 | Down, revive, out | built, simulated | never | |
 | HUD, SGI eye, effects | built | never | Client side, not covered by the simulator |
@@ -29,7 +30,9 @@ See docs/GAME_DESIGN.md, section 14. Also:
 - [ ] Set the server size to 4 in the experience settings (it is 30)
 
 ## Known gaps
-- The water is almost the whole drawing cost: 191,000 of 211,000 triangles in the lobby, 152,000 of 160,000 on floor 1 (Studio, Fluxy's laptop). Most of it lies hidden under the floors. Not fixed yet
+- When the lift is ready and the water passes 3.5 studs, the expensive water comes back for the last seconds of a floor
+- The new floors are heavier than the ones before (lobby 208,000 triangles then, 283,000 now, and up to 550 draw calls). If phones are slow: smaller numbers in ViewConfig.Range first, then the pool water (118,000)
+- While the camera moves between floors the rooms appear at once, without a fade
 - The entrance gate is shut and only a prop: players spawn inside
 - The 10 cars stand still; floors above 3 are only the outer shell
 - Light before the outside was built: ClockTime 17.2, latitude 0, Brightness 1.6, Exposure -0.35, Atmosphere density .3 offset .25 haze 0 (also as Old... attributes on Workspace.Exterior)
@@ -46,3 +49,7 @@ See docs/GAME_DESIGN.md, section 14. Also:
 | 2026-12-24 | Colony: floors 4x the area, barriers gone, stations far apart, homes, shops, galleries, sky bridges, tower scaled, water drawn in regions | Any real playtest, phone speed (parts, lights, water) | 8 |
 | 2026-12-24 | Floors twice as wide again, pool 600 wide, more spacing, tower scaled, water drawn one region per frame | Any real playtest, phone speed (parts, lights, water) | 9 |
 | 2026-12-24 | Outside made smaller: 1,726 to 648 parts, buried ground removed, drawing cost measured (outside about 1%, water over 90%) | Any real playtest, phone speed | 11 |
+| 2026-12-24 | V1 look: solarpunk floors, robots, bosses, weapons, stations and tower as own models, hidden water no longer drawn, playtest rule | Any run with the new models, phone speed, the balance scenario (too slow here) | 13 |
+| 2026-12-24 | Evergreen interior made new after Fluxy's references, window walls gone, 34 new models, leaf backs of robots and plants fixed, FloorController | Any real playtest, FloorController in a running game, phone speed, the balance scenario | 15 |
+| 2026-12-24 | Floor in white, gold and black tile, grass cut to a tenth, 8 living models, effects (orbs, holograms, floor lights, sun beams, haze, leaves, butterflies), own sky, golden-hour light, window glass no longer blocks the sun | Any real playtest, FloorController in a running game, phone speed, effects in motion, the balance scenario | 17 |
+| 2026-12-24 | Outer walls solid at the bottom and top with one big glass band, soft yellow jungle light, blue haze and mist, wall greenery | Any real playtest, phone speed, mist in motion, the balance scenario | 19 |

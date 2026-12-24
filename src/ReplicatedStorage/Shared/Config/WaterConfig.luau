@@ -17,5 +17,6 @@ return table.freeze({
 	OvertimeLimit = 40,
 
 	PoolLevel = -2.5, -- resting level in the ground floor pool (world height)
+	WadeDepth = 3.5, -- up to this depth players walk, so a flat sheet is enough around the pool
 	WritesPerSecond = 3, -- how often the server redraws the water
 })

@@ -3,8 +3,13 @@
 ## Safety
 - Small edits only: one floor or one area per call. Big bulk edits crashed Studio in the last project.
 - Save after every finished edit. Announcing a save is not saving.
-- Never start a playtest on Fluxy's laptop. Tell him what to test.
 - Note the place version before any large change.
+
+## Playtest
+- Only when Fluxy says to test. Save the place first.
+- Move fast to save time: raise your own walk speed in the running test, or jump with the dev commands (README).
+- Studio crashed or hangs on the crash page: end the Studio task yourself, wait 10 seconds, start it again and go on.
+- It crashes often: stop playtesting, do not spend more time on it, and say what was not tested.
 
 ## Scripts
 - src/ in the repo is the truth. A script changed in Studio is copied back the same session.
@@ -17,6 +22,10 @@
 - Every floor folder has the attributes Floor and SurfaceY and a Markers folder (names: see MapService).
 - The look can change freely. Do not rename or delete markers. Doors and gates are the parts in Markers.
 - Doors slide up by their own height, so they need space in the wall above them.
+- The look comes from ServerStorage.Models. BuildMap, BuildHall and BuildExterior copy from it, so never delete that folder.
+- The tiles are MaterialVariants (HotelWhite, HotelBlack) in MaterialService. Do not rename them: a part finds its tile by that name.
+- The blue haze is the fog of Lighting. An Atmosphere in Lighting switches fog off, so do not add one. The old one is ServerStorage._OldAtmosphere.
+- SILL and LINTEL (height of the glass) stand in BuildMap and in BuildHall. Change both.
 - Two blocks must not share a face in the same plane, or they flicker.
 - BuildMap.floor(n) replaces the whole floor n, also changes made by hand.
 - BuildExterior steps replace their own model in Workspace.Exterior, also changes made by hand. They never touch Workspace.Map.

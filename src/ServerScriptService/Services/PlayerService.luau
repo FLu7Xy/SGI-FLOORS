@@ -214,6 +214,18 @@ function PlayerService.joined(): { Player }
 	return list
 end
 
+-- Height of the lowest player, math.huge when nobody has a character.
+function PlayerService.lowest(): number
+	local lowest = math.huge
+	for _, player in PlayerService.joined() do
+		local root = PlayerService.root(player)
+		if root then
+			lowest = math.min(lowest, root.Position.Y)
+		end
+	end
+	return lowest
+end
+
 -- True when nobody can continue the run.
 function PlayerService.allDefeated(): boolean
 	local any = false

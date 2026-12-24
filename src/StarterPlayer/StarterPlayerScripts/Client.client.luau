@@ -4,7 +4,16 @@
 local Controllers = script.Parent:WaitForChild("Controllers")
 
 for _, name in
-	{ "HudController", "ScreenController", "SGIController", "FxController", "RobotController", "WeaponController" }
+	{
+		"HudController",
+		"ScreenController",
+		"SGIController",
+		"FxController",
+		"WaterController",
+		"FloorController",
+		"RobotController",
+		"WeaponController",
+	}
 do
 	local controller = require(Controllers:WaitForChild(name) :: any) :: { start: () -> () }
 	local ok, message = pcall(controller.start)

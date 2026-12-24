@@ -13,3 +13,24 @@
 - 2026-12-24: Read the whole output of the type checker, not only the end. One warning went into a commit that way.
 - 2026-12-24: The type checker thinks the second value of `a, b = f(), f()` can be nil when a and b live outside the function. Use two lines.
 - 2026-12-24: One before/after reading of the render stats was wrong by up to 40%. Warm up every view first, then switch the thing on and off several times in the same run.
+- 2026-12-24: The biggest cost was water nobody could see, not the city everybody looked at. Measure by switching things off before optimizing.
+- 2026-12-24: Big round Parts turn into polygons from far away. Use the kit Disc.
+- 2026-12-24: Flowers were uploaded floating without stems. Look at the picture before uploading, not after: uploads cannot be deleted from here.
+- 2026-12-24: execute_luau returns at most 100,000 characters. Copy scripts back in small groups and compare a checksum.
+- 2026-12-24: Fluxy dislikes walls with rows of lit windows. Fill big walls with things to look at (rooms, plants, water), not with a repeated front.
+- 2026-12-24: Blender's mesh.validate() silently deleted the back side of every two-sided leaf. Compare the exported triangle count with the planned one.
+- 2026-12-24: The ceiling windows were modelled facing up and were invisible from below. Look at hanging pieces from below before uploading. MeshPart.DoubleSided rescues such a piece.
+- 2026-12-24: A Beam lies along the Y axis of its attachments. See-through water hides a Beam in front of it: make the water solid.
+- 2026-12-24: Small things that repeat cost more than landmarks. 92 flower patches were 33,000 triangles, the giant tree 3,000. Count copies times triangles per floor.
+- 2026-12-24: The simulator runs build/test.rbxl. Build it again (rojo build) after every change, else it tests the old map.
+- 2026-12-24: See-through parts cast full shadows. The window glass kept all sun out of the building. CastShadow off on glass, and only big things cast (Hall.shadows).
+- 2026-12-24: Skybox faces: SkyboxLf looks to +X and SkyboxRt to -X, on SkyboxUp the top of the picture is +X. Test with a plain picture before drawing six.
+- 2026-12-24: Shiny floors take their colour from the sky picture. A blue sky makes every tile blue, whatever the light is.
+- 2026-12-24: ParticleEmitter Size is half of what it looks like on a Beam: a particle of size 8 covered a ball of 14. Compare with the model close up.
+- 2026-12-24: Glass (ForceField), Beams and ParticleEmitters are one draw call each and never batch. Put them in parts of their own, so ViewConfig can switch them off close to the player.
+- 2026-12-24: Baked shade spoils flat inlays. Set a.reach = .001 for flat pieces.
+- 2026-12-24: An Atmosphere cannot give a clear blue haze at sunset: too little keeps it orange, too much turns the whole sky grey. Lighting fog takes the exact colour and leaves the sky alone.
+- 2026-12-24: Fog needs a far end. At 2,300 studs the city was flat blue paper, at 4,600 it has shape again.
+- 2026-12-24: Mist sprites that reach the floor are cut off in a straight line. Keep them higher than half their size, and leave the border of every flipbook cell empty.
+- 2026-12-24: When measuring with FloorController in edit mode, clone Shared too. The cached ViewConfig gave 650 draw calls instead of 460.
+- 2026-12-24: Terrain water ends short of its edge when seen from far away and left a gap at the pool wall. Let it reach well under the floor, and look at a change from far away too.

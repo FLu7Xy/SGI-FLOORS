@@ -9,11 +9,11 @@
 -- Local floor plan (north = -Z), numbers in studs. One open floor around a huge pool, no walls inside:
 --      west  = arrival cabin        east = lift up, boss plaza in front of it
 --      stations on three arms far out: north-west, north, north-east (Fluxy's drawing)
---      south = the colony (homes and shops, see BuildHall) and the stairs to the next floor along the window
+--      south = waterfalls and treehouses (see BuildHall) and the stairs to the next floor along the window
 
 local Build = {}
 
-local H = 192 -- floor to floor. BuildHall fills it with the colony: homes, galleries, columns, ceiling
+local H = 192 -- floor to floor. BuildHall fills it with the colony: rooms, gardens, columns, ceiling
 local SLAB = 4
 local OUT = 640 -- outer wall
 local IN = 300 -- edge of the hole in the middle
@@ -23,21 +23,34 @@ local CABIN = 20 -- depth of a lift cabin
 local CABIN_WIDTH = 22
 local POOL = -40
 local LAST = 3
+local SILL, LINTEL = 44, 152 -- the outer walls are solid below and above, glass between these heights. Same in BuildHall
 
 local C = {
-	Floor = Color3.fromRGB(176, 182, 176),
-	Ground = Color3.fromRGB(196, 190, 178),
-	Wall = Color3.fromRGB(206, 208, 204),
-	Dark = Color3.fromRGB(84, 90, 100),
+	Floor = Color3.fromRGB(214, 204, 182),
+	Ground = Color3.fromRGB(226, 216, 194),
+	Wall = Color3.fromRGB(240, 234, 218),
+	Dark = Color3.fromRGB(58, 64, 70),
+	Timber = Color3.fromRGB(178, 118, 70),
 	Glass = Color3.fromRGB(170, 215, 235),
 	Gate = Color3.fromRGB(225, 130, 60),
-	Lift = Color3.fromRGB(120, 130, 150),
-	Plant = Color3.fromRGB(74, 140, 78),
-	Pot = Color3.fromRGB(150, 110, 84),
+	Lift = Color3.fromRGB(70, 156, 150),
 	Charger = Color3.fromRGB(250, 205, 70),
 	Med = Color3.fromRGB(230, 90, 90),
-	Pool = Color3.fromRGB(120, 175, 190),
+	Pool = Color3.fromRGB(96, 170, 176),
 }
+
+-- The models from art/models (see BuildModels). Without them, as in the headless test, plain blocks stay visible.
+local kit = game:GetService("ServerStorage"):FindFirstChild("Models")
+local HIDDEN = if kit then 1 else 0
+
+local function put(folder, name, frame)
+	local template = kit and kit:FindFirstChild(name)
+	if template then
+		local model = template:Clone()
+		model:PivotTo(frame)
+		model.Parent = folder
+	end
+end
 
 local function getMap()
 	local map = workspace:FindFirstChild("Map")
@@ -298,7 +311,7 @@ local function ramp(folder, turn, y)
 	local low, high = Vector3.new(RAMP.Low, y - H, RAMP.Z), Vector3.new(RAMP.High, y, RAMP.Z)
 	local long = (high - low).Magnitude
 	local frame = turn * CFrame.lookAt((low + high) / 2, high)
-	part(folder, "StairRamp", Vector3.new(RAMP.Width, 3, long), frame * CFrame.new(0, -1.5, 0), C.Dark)
+	part(folder, "StairRamp", Vector3.new(RAMP.Width, 3, long), frame * CFrame.new(0, -1.5, 0), C.Timber)
 	-- Rail on the open side (left when walking up), up to where the ramp goes through the floor
 	local see = { Transparency = 0.55 }
 	local rail = CFrame.new(-RAMP.Width / 2 - 0.3, 1.7, long * 0.12)
@@ -315,9 +328,9 @@ local function stairRoom(folder, markers, at)
 	-- landing x 232..268, then the ramp. Long enough that nobody can jump onto the ramp from the side.
 	part(folder, "StairGlass", Vector3.new(68, high, 1), at(281, 619) * CFrame.new(0, high / 2, 0), C.Glass, see)
 	part(folder, "StairGlass", Vector3.new(1, high, 19.5), at(232, 630) * CFrame.new(0, high / 2, 0), C.Glass, see)
-	part(folder, "StairPost", Vector3.new(3, high, 2), at(233.5, 619) * CFrame.new(0, high / 2, 0), C.Dark)
+	part(folder, "StairPost", Vector3.new(3, high, 2), at(233.5, 619) * CFrame.new(0, high / 2, 0), C.Timber)
 	local over = at(241, 619) * CFrame.new(0, (14 + high) / 2, 0)
-	part(folder, "StairTop", Vector3.new(12, high - 14, 2), over, C.Dark)
+	part(folder, "StairTop", Vector3.new(12, high - 14, 2), over, C.Timber)
 	gate(markers, "StairGate", at(241, 619), 12, 14)
 	local board = at(241, 617.7) * CFrame.new(0, 18, 0)
 	sign(folder, "STAIRS UP\nopen after the lift", Vector3.new(11, 4, 0.4), board, C.Gate)
@@ -332,7 +345,7 @@ local function outerWalls(folder, turn, y, openings)
 			* CFrame.new(0, 0, -OUT - WALL / 2)
 		local height = H - SLAB
 		local long = OUT + (if side % 2 == 0 then WALL else 0)
-		-- Tall windows everywhere, solid only around a lift door.
+		-- Solid below and above, one big band of glass in the middle. All solid around a lift door.
 		local windows = { { -long, long } }
 		if openings[side] then
 			windows = { { -long, -32 }, { 32, long } }
@@ -341,19 +354,15 @@ local function outerWalls(folder, turn, y, openings)
 		for _, w in windows do
 			local wide = w[2] - w[1]
 			local middle = frame * CFrame.new((w[1] + w[2]) / 2, 0, 0)
-			local top = height - 184
-			part(folder, "OuterWall", Vector3.new(wide, 4, WALL), middle * CFrame.new(0, 2, 0), C.Wall)
-			part(folder, "Window", Vector3.new(wide, 180, 0.6), middle * CFrame.new(0, 94, 0), C.Glass, {
-				Transparency = 0.6,
-			})
-			part(folder, "OuterWall", Vector3.new(wide, top, WALL), middle * CFrame.new(0, 184 + top / 2, 0), C.Wall)
-			local count = math.round(wide / 108)
+			local top, glass = height - LINTEL, LINTEL - SILL
+			local centre = middle * CFrame.new(0, SILL + glass / 2, 0)
+			part(folder, "OuterWall", Vector3.new(wide, SILL, WALL), middle * CFrame.new(0, SILL / 2, 0), C.Wall)
+			part(folder, "Window", Vector3.new(wide, glass, 0.6), centre, C.Glass, { Transparency = 0.74 })
+			part(folder, "OuterWall", Vector3.new(wide, top, WALL), middle * CFrame.new(0, LINTEL + top / 2, 0), C.Wall)
+			local count = math.round(wide / 160) -- wide panes, the posts stand behind the timber arches
 			for index = 1, count - 1 do
-				local x = (index / count - 0.5) * wide
-				part(folder, "Mullion", Vector3.new(3, 180, 3), middle * CFrame.new(x, 94, 0), C.Wall)
-			end
-			for _, bar in { 46, 92, 138 } do
-				part(folder, "Mullion", Vector3.new(wide, 2, 2.4), middle * CFrame.new(0, bar, 0), C.Wall)
+				local post = centre * CFrame.new((index / count - 0.5) * wide, 0, 0)
+				part(folder, "Mullion", Vector3.new(4, glass, 3.4), post, C.Timber)
 			end
 		end
 	end
@@ -381,7 +390,8 @@ function Build.shell()
 	end
 	map:SetAttribute("WaterMin", Vector3.new(-OUT, POOL, -OUT))
 	map:SetAttribute("WaterMax", Vector3.new(OUT, (LAST + 1) * H, OUT))
-	map:SetAttribute("WaterInner", IN + 4) -- the open middle, drawn more often than the rest
+	-- The open middle always has real water. From far away its edge pulls back, so it reaches 52 studs under the floor.
+	map:SetAttribute("WaterInner", IN + 52)
 	map:SetAttribute("WaterCabins", Vector2.new(OUT + WALL + CABIN, CABIN_WIDTH / 2))
 	-- Always loaded: the far side of a floor is further away than the streaming radius.
 	map.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
@@ -488,6 +498,7 @@ function Build.floor(number)
 		spawn.Neutral = true
 		spawn.Duration = 0
 		spawn.Color = C.Lift
+		spawn.Transparency = HIDDEN -- the floor rose of BuildHall shows where players start
 		spawn.Material = Enum.Material.SmoothPlastic
 		spawn.TopSurface = Enum.SurfaceType.Smooth
 		spawn.Parent = folder
@@ -499,14 +510,18 @@ function Build.floor(number)
 			}
 		do
 			local x = 430 + index * 24
-			part(folder, "KioskBase", Vector3.new(8, 3, 4), at(x, -300) * CFrame.new(0, 1.5, 0), C.Dark)
+			local size, middle = Vector3.new(8, 3, 4), at(x, -300) * CFrame.new(0, 1.5, 0)
+			part(folder, "KioskBase", size, middle, C.Dark, { Transparency = HIDDEN })
+			put(folder, "Kiosk", at(x, -300) * CFrame.Angles(0, math.pi, 0))
+			local show = at(x, -300) * CFrame.new(0, 4.6, 0) * CFrame.Angles(0, math.pi / 2, 0.5)
+			put(folder, item[1]:gsub("Kiosk", ""), show)
 			part(
 				markers,
 				item[1],
 				Vector3.new(4, 1.2, 1.2),
 				at(x, -300) * CFrame.new(0, 4.4, 0),
 				item[3],
-				{ Material = Enum.Material.Neon }
+				{ Material = Enum.Material.Neon, Transparency = HIDDEN }
 			)
 			sign(
 				folder,
@@ -540,43 +555,31 @@ function Build.floor(number)
 				local name = "EnemySpawn" .. (index - 1) * 5 + number2
 				marker(markers, name, Vector3.new(3, 1, 3), spawnAt):SetAttribute("Area", index)
 			end
-			part(folder, "ChargerBase", Vector3.new(7, 2.4, 5), charger * CFrame.new(0, 1.2, 0), C.Dark)
-			part(folder, "ChargerFrame", Vector3.new(7, 9, 1), charger * CFrame.new(0, 4.5, -3), C.Dark)
-			part(
-				folder,
-				"ChargerGlow",
-				Vector3.new(5, 0.5, 0.4),
-				charger * CFrame.new(0, 8, -2.4),
-				C.Charger,
-				{ Material = Enum.Material.Neon }
-			)
+			local see = { Transparency = HIDDEN }
+			part(folder, "ChargerBase", Vector3.new(7, 2.2, 5), charger * CFrame.new(0, 1.1, 0), C.Dark, see)
+			part(folder, "ChargerFrame", Vector3.new(7, 9, 1), charger * CFrame.new(0, 4.5, -2.4), C.Dark, see)
+			put(folder, "Charger", charger * CFrame.Angles(0, math.pi, 0))
 			marker(markers, "Charger" .. index, Vector3.new(2, 2, 2), charger * CFrame.new(0, 3.4, 0))
 			sign(
 				folder,
 				"STATION " .. index,
 				Vector3.new(20, 5.4, 0.4),
-				charger * CFrame.new(0, 13, -3) * CFrame.Angles(0, math.pi, 0),
+				charger * CFrame.new(0, 14.6, -3) * CFrame.Angles(0, math.pi, 0),
 				C.Charger
 			)
 		end
 
 		-- Lift panel beside the east door, boss in front of it
 		local panel = at(636.6, -18)
-		part(folder, "PanelBase", Vector3.new(2, 6, 6), panel * CFrame.new(0, 3, 0), C.Dark)
-		part(
-			folder,
-			"PanelGlow",
-			Vector3.new(0.4, 3, 4.4),
-			panel * CFrame.new(-1.2, 3.6, 0),
-			C.Charger,
-			{ Material = Enum.Material.Neon }
-		)
+		part(folder, "PanelBase", Vector3.new(2, 6, 6), panel * CFrame.new(0, 3, 0), C.Dark, { Transparency = HIDDEN })
+		put(folder, "LiftPanel", panel * CFrame.Angles(0, math.pi / 2, 0))
 		marker(markers, "LiftPanel", Vector3.new(2, 2, 2), panel * CFrame.new(-2, 3, 0))
 		marker(markers, "BossSpawn", Vector3.new(6, 1, 6), at(420, 70))
 
 		-- Heal station at the start of the floor
 		local med = at(-636.4, 22)
-		part(folder, "MedBase", Vector3.new(2.6, 6, 5), med * CFrame.new(0, 3, 0), Color3.fromRGB(235, 235, 235))
+		part(folder, "MedBase", Vector3.new(2.4, 6, 5), med * CFrame.new(0, 3, 0), C.Wall, { Transparency = HIDDEN })
+		put(folder, "MedStation", med * CFrame.Angles(0, -math.pi / 2, 0))
 		part(
 			markers,
 			"MedStation",
@@ -619,6 +622,7 @@ function Build.roof()
 	folder.Parent = map
 end
 
+-- Plain light for the grey box. BuildHall's Hall.light() replaces it, only the water values stay.
 function Build.light()
 	local lighting = game:GetService("Lighting")
 	lighting.ClockTime = 17.2

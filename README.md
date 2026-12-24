@@ -48,7 +48,10 @@ game.ServerStorage.Dev:Invoke("floor", 3)  -- jump to floor 3
 | `src/ServerScriptService/Services` | One service per system. `RunDirector` decides what happens when |
 | `src/StarterPlayer/StarterPlayerScripts/Controllers` | HUD, screens, SGI, effects, weapon input |
 | `tools/studio/BuildMap.luau` | Builds the grey-box map in Studio |
-| `tools/studio/BuildHall.luau` | Fills every floor: columns, balconies, ceiling lattice, plants, roof, lights |
+| `tools/studio/BuildModels.luau` | Turns uploaded models into templates in ServerStorage.Models |
+| `art/models/` | Blender scripts, FBX files and previews of every model |
+| `art/textures/` | Scripts and pictures of the floor tiles, the sky and the effects |
+| `tools/studio/BuildHall.luau` | Fills every floor: tiles, columns, rooms, plants, orbs, effects, roof. Also the golden-hour light and the shadows |
 | `tools/studio/BuildExterior.luau` | Builds the outside: tower, glass base, park, city, evening light |
 | `tools/tests/run.luau` | Plays whole runs with bots, without Studio |
 | `docs/` | Game design, progress, Studio rules, assets, lessons |
@@ -67,5 +70,6 @@ lune run tools/tests/run solo     one scenario: solo, revive, drown, leaving, mi
 
 Studio command bar, in edit mode: `require(game.ServerStorage.Tools.BuildMap:Clone()).floor(1)`
 and after that always `require(game.ServerStorage.Tools.BuildHall:Clone()).floor(1)`, because BuildMap replaces the whole floor
+Then `.shadows()` of BuildHall once. `.materials()` (tiles) and `.light()` (sky, light, haze) only when their numbers changed
 
-Outside, one step at a time: `require(game.ServerStorage.Tools.BuildExterior:Clone()).ground()`, then `.base()`, `.tower(1, 14)`, `.park()`, `.city()`, `.sky()`
+Outside, one step at a time: `require(game.ServerStorage.Tools.BuildExterior:Clone()).ground()`, then `.base()`, `.tower()`, `.park()`, `.city()`, `.sky()`

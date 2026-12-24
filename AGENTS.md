@@ -44,7 +44,7 @@
 - If Fluxy edited a script in Studio, copy it back to src/ before changing it.
 
 ## Studio
-- Follow docs/STUDIO_RULES.md. Never start a playtest on Fluxy's laptop, it can crash. Tell him what to test.
+- Follow docs/STUDIO_RULES.md. Playtest only when Fluxy says so, and then follow "Playtest" in that file. Otherwise tell him what to test.
 - Scripts edited in Studio must be copied back to src/, or the next Rojo sync overwrites them.
 
 ## Reporting

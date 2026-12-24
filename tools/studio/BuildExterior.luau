@@ -2,7 +2,7 @@
 -- Builds the rough outside of the hotel into Workspace.Exterior: tower shell, glass base, park and low-poly city.
 -- Studio parts only, no uploads. Run in edit mode, one step per call:
 --   local X = require(game.ServerStorage.Tools.BuildExterior:Clone())
---   X.ground() X.base() X.tower(1, 14) X.park() X.city() X.sky()
+--   X.ground() X.base() X.tower() X.park() X.city() X.sky()
 -- Every step replaces only its own model. Nothing here touches Workspace.Map. World south (+Z) is the front.
 -- Everything is see-through at floors 0-3, so the park and the city show through the windows.
 
@@ -11,8 +11,6 @@ local X = {}
 -- Ground, base, tower and city are written in an eighth of their size and scaled up around the middle of
 -- the building, because the playable floors grew three times. The park keeps trees, lamps and cars life-size.
 local SCALE = 8
-local LEVELS, SEGMENTS = 14, 9 -- tower rows, and columns per half
-local Y0, Y1 = 23.5, 640 -- the shell starts on the base's roof
 local HOLE = 80.5 -- outer face of the playable building
 local GRASS, ROAD, PAVE = -0.45, -0.28, -0.18 -- heights of the ground layers, never in one plane
 local RING = 320 -- ring road around the park
@@ -295,175 +293,39 @@ end
 
 ---------------------------------------------------------------- tower
 
--- Half width of the tower at share t of its height: wide belly, narrow tip.
-local function size(t)
-	local s = 1 + 0.15 * math.sin(math.pi * math.min(t / 0.9, 1))
-	if t > 0.5 then
-		s *= math.sqrt(1 - ((t - 0.5) / 0.52) ^ 2.6)
-	end
-	return 108 * s
-end
+local kit = game:GetService("ServerStorage"):FindFirstChild("Models")
 
--- Points of one half (side = 1 east, -1 west) at one height, evenly spaced from the front slit to the back slit.
--- Low down the outline is a square with round corners (the playable floors must fit), higher up it gets round.
-local function outline(t, side)
-	local a = size(t)
-	local b = a - 4
-	local n = 4.4 - 2.2 * math.clamp((t - 0.1) / 0.6, 0, 1)
-	local slit = (14 + 17 * math.sin(math.pi * math.clamp(t, 0.05, 1))) * math.min(1, a / 70)
-	local fine = {}
-	for i = 0, 200 do
-		local angle = math.pi / 2 - math.pi * i / 200
-		local c, s = math.cos(angle), math.sin(angle)
-		local x = a * math.abs(c) ^ (2 / n)
-		if x >= slit then
-			table.insert(fine, V3(side * x, 0, b * math.sign(s) * math.abs(s) ^ (2 / n)))
-		end
-	end
-	table.insert(fine, 1, V3(side * slit, 0, fine[1].Z))
-	table.insert(fine, V3(side * slit, 0, fine[#fine].Z))
-	local total = 0
-	for i = 2, #fine do
-		total += (fine[i] - fine[i - 1]).Magnitude
-	end
-	local points, walked, want = { fine[1] }, 0, total / SEGMENTS
-	for i = 2, #fine do
-		local length = (fine[i] - fine[i - 1]).Magnitude
-		while #points < SEGMENTS and walked + length >= want * #points do
-			table.insert(points, fine[i - 1]:Lerp(fine[i], (want * #points - walked) / length))
-		end
-		walked += length
-	end
-	points[SEGMENTS + 1] = fine[#fine]
-	return points
-end
-
-function X.tower(from, to)
-	local name = if from == 1 and to == LEVELS then "Tower" else `Tower{from}`
-	local m, root = step(name)
-	for level = from, to do
-		local t0, t1 = (level - 1) / LEVELS, level / LEVELS
-		local y0, y1 = V3(0, Y0 + (Y1 - Y0) * t0, 0), V3(0, Y0 + (Y1 - Y0) * t1, 0)
-		local clear = level <= 2 -- floors 1 to 3 are behind these rows
-		for _, side in { -1, 1 } do
-			local low, high = outline(t0, side), outline(t1, side)
-			for k = 1, SEGMENTS do
-				local a, b, c, d = low[k] + y0, low[k + 1] + y0, high[k] + y1, high[k + 1] + y1
-				local across = ((b - a) + (d - c)).Unit
-				local up = ((c + d) - (a + b)) / 2
-				local middle = (a + b + c + d) / 4
-				local outward = across:Cross(up.Unit) * side
-				if outward:Dot(V3(middle.X, 0, middle.Z)) < 0 then
-					outward = -outward
+-- The tower comes from art/models/tower.py: 11 pieces, 30 meshes, already in full size around the middle of the
+-- building. Rows 1 and 2 are clear glass, because floors 1 to 3 are behind them.
+function X.tower()
+	local m, root = step("Tower")
+	for _, template in kit:GetChildren() do
+		if template.Name:match("^Tower") then
+			for _, source in template:GetChildren() do
+				local p = source:Clone()
+				p.Name = template.Name .. source.Name
+				if source.Name == "Body" then
+					p.Reflectance = 0.06
 				end
-				local frame = CFrame.fromMatrix(middle, up.Unit:Cross(outward), up.Unit, outward)
-				local width = math.max((b - a).Magnitude, (d - c).Magnitude)
-				local color = if (k + level) % 2 == 0 then C.Glass else C.Glass2
-				local pane = part(
-					m,
-					"Pane",
-					V3(width + 0.6, up.Magnitude + 0.6, 0.6),
-					frame,
-					color,
-					M.Glass,
-					false,
-					if clear then 0.7 else 0
-				)
-				pane.Reflectance = if clear then 0 else 0.12
-				-- crossing lines and a bright diamond in every second field
-				local lift = outward * 0.9
-				if (k + level) % 2 == 0 then
-					beam(m, "Lattice", a + lift, d + lift, 1.3, C.Lattice, M.Metal)
-				else
-					beam(m, "Lattice", b + lift, c + lift, 1.3, C.Lattice, M.Metal)
-				end
-				if not clear then
-					local s = math.min(width, 34) * 0.42
-					local spot = CF(0, 0, 2.3) * CFrame.Angles(0, 0, math.pi / 4)
-					part(m, "Diamond", V3(s, s, 0.6), frame * spot, C.Diamond, M.Neon, false, 0.25)
-				end
-			end
-			-- blue edges of the two slits
-			for _, k in { 1, SEGMENTS + 1 } do
-				beam(m, "SlitEdge", low[k] + y0, high[k] + y1, if clear then 0.5 else 3, C.Edge, M.Neon)
-			end
-		end
-		-- the golden atrium behind the slits
-		if not clear then
-			local l0, l1 = outline(t0, 1), outline(t1, 1)
-			for _, k in { 1, SEGMENTS + 1 } do
-				local z0, z1 = l0[k].Z, l1[k].Z
-				local inward = -math.sign(z0) * 9
-				local p0, p1 = V3(0, y0.Y, z0 + inward), V3(0, y1.Y, z1 + inward)
-				local wide = math.max(l0[k].X, l1[k].X) * 2 + 8
-				local long = (p1 - p0).Magnitude + 1
-				local up = (p1 - p0).Unit
-				local frame = CFrame.fromMatrix((p0 + p1) / 2, V3(1, 0, 0), up, V3(1, 0, 0):Cross(up))
-				part(
-					m,
-					"Atrium",
-					V3(wide, long, 2),
-					frame,
-					C.Warm:Lerp(C.Gold, level / LEVELS * 0.7),
-					M.Neon,
-					false,
-					0.05
-				)
-				local out = -inward / 9
-				for f = 1, 2 do
-					local y = y0.Y + (f - 0.5) * (y1.Y - y0.Y) / 2
-					local z = z0 + (z1 - z0) * (f - 0.5) / 2 + inward
-					part(m, "AtriumFloor", V3(wide - 7, 2, 8), CF(0, y, z + out * 4), C.Dark)
-					if level >= 5 and level <= 11 then
-						part(
-							m,
-							"SkyGarden",
-							V3(wide * 0.45, 7, 5),
-							CF((if f == 1 then -1 else 1) * wide * 0.12, y + 4, z + out * 4),
-							C.Grass,
-							M.Grass
-						)
-					end
-				end
+				p.Parent = m
 			end
 		end
 	end
-	if to == LEVELS then
-		local a = size(1)
-		part(m, "Cap", V3(a * 1.5, 5, a * 1.5), CF(0, Y1 + 1, 0), C.Dark, M.Metal)
-		part(m, "CapLight", V3(a * 0.5, 3, a * 1.6), CF(0, Y1 + 4, 0), C.Edge, M.Neon)
-		for _, side in { -1, 1 } do -- the two shells end at different heights
-			local h = if side == 1 then 34 else 22
-			part(
-				m,
-				"Tip",
-				V3(5, h, a * 1.2),
-				CF(side * a * 0.72, Y1 + h / 2 - 4, 0) * CFrame.Angles(0, 0, side * 0.2),
-				C.Glass,
-				M.Glass
-			)
-		end
-	end
-	finish(m, root)
+	m.Parent = root
 end
 
 ---------------------------------------------------------------- park and city
 
--- Two leaf blocks, turned against each other. x and z in ground size, s is the real height.
+-- A tree from the kit. x and z in ground size, s is the real height.
+local TREES = { { "TreeA", 18.9 }, { "TreeB", 22.5 }, { "TreeA", 18.9 }, { "TreeC", 16.1 } }
 local function tree(m, x, z, s, r)
-	local green =
-		C.Grass:Lerp(if r:NextNumber() < 0.5 then rgb(52, 92, 58) else rgb(128, 150, 70), r:NextNumber() * 0.7)
+	local kind = TREES[r:NextInteger(1, #TREES)]
 	local at = CF(x * SCALE, GRASS * SCALE, z * SCALE) * CFrame.Angles(0, r:NextNumber() * 6, 0)
-	part(m, "Trunk", V3(s * 0.12, s * 0.5, s * 0.12), at * CF(0, s * 0.25, 0), C.Trunk)
-	part(m, "Leaves", V3(s * 0.72, s * 0.42, s * 0.72), at * CF(0, s * 0.55, 0), green, M.Grass)
-	part(
-		m,
-		"Leaves",
-		V3(s * 0.56, s * 0.4, s * 0.56),
-		at * CF(s * 0.05, s * 0.82, 0) * CFrame.Angles(0, 0.7, 0),
-		green:Lerp(C.Lawn, 0.25),
-		M.Grass
-	)
+	local source = kit[kind[1]].Body
+	local p = source:Clone()
+	p.Name, p.Size = kind[1], source.Size * (s / kind[2])
+	p.CFrame = at * CF(source.CFrame.Position * (s / kind[2]))
+	p.Parent = m
 end
 
 -- True when a point is on a road, a path or the plaza.
@@ -591,7 +453,7 @@ function X.city()
 	finish(m, root)
 end
 
--- Early evening like the reference. The values from before are kept as attributes on Workspace.Exterior.
+-- Keeps the light values from before the outside was built as attributes on Workspace.Exterior.
 function X.sky()
 	local lighting = game:GetService("Lighting")
 	local root = workspace:FindFirstChild("Exterior")
@@ -600,20 +462,7 @@ function X.sky()
 			root:SetAttribute("Old" .. name, lighting[name])
 		end
 	end
-	lighting.ClockTime = 17.45
-	lighting.GeographicLatitude = 10
-	lighting.Brightness = 2.2
-	lighting.ExposureCompensation = -0.05
-	lighting.OutdoorAmbient = rgb(128, 146, 156)
-	local sky = lighting:FindFirstChildOfClass("Sky")
-	if sky then
-		sky.StarCount = 0
-	end
-	local air = lighting:FindFirstChildOfClass("Atmosphere")
-	if air then
-		air.Density, air.Offset, air.Haze, air.Glare = 0.08, 0.1, 1.1, 0.2
-		air.Color, air.Decay = rgb(176, 206, 212), rgb(236, 176, 112)
-	end
+	-- The light itself comes from BuildHall: Hall.light(), run it after this.
 end
 
 return X

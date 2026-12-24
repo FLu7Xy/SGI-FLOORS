@@ -40,8 +40,9 @@ always shows the next goal. OPEN: test if new players understand it without help
 - The three stations sit far out on their own arms: north-west, north, north-east. A tall yellow light marks each one.
   The boss waits in front of the lift. (DECIDED, from the drawing)
 - The order is kept by the puzzles: only the current station can be used.
-- Around it: terraced homes, shops, a garden hill, four levels of galleries on the lift sides, two sky bridges,
-  streets, branching columns, window walls, triangle lattice ceiling, plants. (Look PLACEHOLDER)
+- Around it: in the south rock waterfalls under a giant tree, two treehouses and two farm towers. On the lift sides open
+  rooms under timber balconies with walls of leaves between them. Lounge, ponds, greenhouse, desks with blue star orbs and garden beds on the tiles,
+  plant columns, plank ceiling with round flower windows. (Look V1, from Fluxy's seven reference pictures)
 - Everything above the ground is scenery. OPEN: may players get up there? It would be a place to hide from water and
   bosses.
 - The grand stairs run along the south window of the arena, closed by a glass screen. (PLACEHOLDER)
@@ -84,8 +85,11 @@ Lines are in Shared/Config/SGIConfig. (PLACEHOLDER writing)
 OPEN. Never sold: anything that removes the danger.
 
 ## 11. Style
-Outside (from Fluxy's reference picture, rough version): tall glass tower in two halves with a golden atrium between them, wide warm glass base, big park, pale low-poly city, early evening.
-Inside: the rough hall stands, plants fit Section 1 Evergreen. Real models and materials when the loop is fun.
+Outside (from Fluxy's reference picture): tall glass tower in two halves with a golden atrium between them, hanging gardens, solar panels and a lotus crown, wide warm glass base, park, pale low-poly city, early evening.
+Inside, Section 1 Evergreen = solarpunk. (DECIDED) Polished hotel floor: white marble tiles with gold seams, black marble paths, gold and black floor roses. Grass only in islands with a curb, about a tenth of the floor. (DECIDED 2026-12-24) Blue glowing star orbs, terrariums, hanging glass drops and root baskets, holograms, butterflies, falling leaves. Timber, stone, running water, one giant tree, open rooms, solar flowers, plants everywhere. No walls full of lit windows: Fluxy finds them ugly. (DECIDED 2026-12-24)
+Outer walls of every floor: solid at the bottom (0 to 44) and the top (152 to 188), one big band of glass with wide panes in the middle. (DECIDED 2026-12-24)
+Light of Section 1: jungle in soft yellow light, golden sky, blue haze in the distance, bright enough to play in. (DECIDED 2026-12-24) OPEN: every later section gets its own light. The light is the same everywhere so far, because only Section 1 exists.
+Robots are SGI's garden machines. Red eye = under SGI's control, yellow eye and red outline = about to hit, dark eye = asleep. (Look V1)
 
 ## 12. Not in version 1
 Boats, water monsters, quests, crafting, day and night, hard mode, lucky wheel, sections 4-6.
