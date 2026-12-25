@@ -1,0 +1,555 @@
+{
+ "name": "HeavyMelee",
+ "rbx_name": "SGI_HeavyMelee",
+ "_intent": "Both hands lift the baton high behind the head, hang there for a moment, then smash it down in front of the feet with the whole back.",
+ "fps": 30,
+ "duration": 0.9333,
+ "loop": false,
+ "priority": "Action2",
+ "markers": {
+  "Hit": 0.4
+ },
+ "weapon": "Baton",
+ "sheet": [
+  "side",
+  "game"
+ ],
+ "w": 640,
+ "h": 560,
+ "margin": 1.12,
+ "plain": true,
+ "preview": true,
+ "report": true,
+ "views": {
+  "side": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "tq": [
+   0.92,
+   0.38,
+   0.14
+  ]
+ },
+ "properties": {
+  "ARM_IK_FK.L": 0.0,
+  "ARM_IK_FK.R": 0.0,
+  "LEG_IK_FK.L": 0.0,
+  "LEG_IK_FK.R": 0.0
+ },
+ "keyframes": [
+  {
+   "t": 0.0,
+   "ease": "smooth",
+   "_note": "ready",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -22.7,
+      25.0,
+      -18.5
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -46.0,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -48.4,
+      -21.0,
+      -34.7
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -14,
+      0,
+      -8
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -22,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.2,
+   "ease": "out",
+   "_note": "lifted over the head",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      16,
+      -8,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      -8,
+      6,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -132.8,
+      -48.6,
+      9.8
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -38.6,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -32.0,
+      -4.5,
+      -9.7
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -126.4,
+      30.7,
+      -30.4
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -58.1,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -1.1,
+      0.0,
+      2.6
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.3,
+   "ease": "in",
+   "_note": "hangs, coiled",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      22,
+      -10,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      -12,
+      8,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -140.4,
+      -49.9,
+      4.4
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -21.2,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -52.6,
+      -15.8,
+      -23.6
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -134.5,
+      30.3,
+      -32.1
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -48.5,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -0.7,
+      0.0,
+      2.2
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.4,
+   "ease": "out",
+   "_note": "HIT, smashed down",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -34,
+      4,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      18,
+      -2,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -20.6,
+      -26.0,
+      -56.2
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -82.7,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      1.8,
+      -16.6,
+      17.5
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -64.5,
+      41.7,
+      -60.8
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -80.1,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -2.0,
+      0.1,
+      4.3
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.5,
+   "ease": "smooth",
+   "_note": "drives through",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -42,
+      6,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      24,
+      -4,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -21.6,
+      -15.6,
+      -47.9
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -67.9,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -17.2,
+      -17.1,
+      10.4
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -67.2,
+      49.2,
+      -60.4
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -61.6,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -1.3,
+      0.1,
+      3.9
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.6333,
+   "ease": "smooth",
+   "_note": "stays low for a moment",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -38,
+      5,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      22,
+      -3,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -22.6,
+      -15.1,
+      -49.0
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -64.3,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -19.5,
+      -17.0,
+      10.0
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -66.0,
+      49.3,
+      -61.0
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -62.1,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -1.3,
+      0.1,
+      3.9
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.9333,
+   "ease": "smooth",
+   "_note": "back to the hold",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -22.7,
+      25.0,
+      -18.5
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -46.0,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -48.4,
+      -21.0,
+      -34.7
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -14,
+      0,
+      -8
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -22,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ ],
+ "prop": {
+  "name": "Baton",
+  "attach": "RightHand",
+  "grip_bone": {
+   "pos": [
+    0,
+    1.7316000000000003,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "parts": [
+   {
+    "name": "Baton0",
+    "size": [
+     0.4,
+     0.4,
+     1.3
+    ],
+    "pos": [
+     0,
+     0,
+     1.35
+    ],
+    "colour": [
+     0.47058823529411764,
+     0.3333333333333333,
+     0.23529411764705882
+    ]
+   },
+   {
+    "name": "Baton1",
+    "size": [
+     0.6,
+     0.6,
+     2.7
+    ],
+    "pos": [
+     0,
+     0,
+     -0.65
+    ],
+    "colour": [
+     0.9411764705882353,
+     0.8431372549019608,
+     0.3137254901960784
+    ]
+   }
+  ],
+  "points": {
+   "tip": [
+    0,
+    2.0,
+    0
+   ]
+  }
+ },
+ "pose_only": [
+  "UpperTorso",
+  "Head",
+  "RightUpperArm",
+  "RightLowerArm",
+  "RightHand",
+  "LeftUpperArm",
+  "LeftLowerArm",
+  "LeftHand"
+ ]
+}

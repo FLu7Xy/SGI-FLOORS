@@ -1,6 +1,12 @@
 --!strict
 -- Small helper for building interface objects in code.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local MinimapConfig = require(Shared.Config.MinimapConfig)
+
 local Make = {}
 
 Make.Panel = Color3.fromRGB(18, 22, 32)
@@ -32,6 +38,16 @@ function Make.screen(name: string, order: number, fullBleed: boolean?): ScreenGu
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		ScreenInsets = if fullBleed then Enum.ScreenInsets.None else Enum.ScreenInsets.CoreUISafeInsets,
 	}, playerGui)
+end
+
+-- Size of the small map in pixels. The team list makes room for it on touch screens.
+function Make.mapPixels(screen: ScreenGui): number
+	local list = MinimapConfig.CornerPixels
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch then
+		return list.Computer
+	end
+	local size = screen.AbsoluteSize
+	return if math.min(size.X, size.Y) <= 500 then list.Phone else list.Tablet
 end
 
 function Make.corner(parent: Instance, radius: number)

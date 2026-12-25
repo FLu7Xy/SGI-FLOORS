@@ -345,8 +345,14 @@ function RunDirector.start(runFolder: Folder)
 	FuseService.start(LAST_FLOOR, runFolder, onInserted)
 	BossService.start(onBossDefeated)
 	EconomyService.start(LAST_FLOOR)
-	PlayerService.setSpawnProvider(function()
-		return MapService.marker(floor, if floor == 0 then "Spawn" else "ArrivalZone").CFrame
+	PlayerService.setSpawnProvider(function(player)
+		if floor > 0 then
+			return MapService.marker(floor, "ArrivalZone").CFrame
+		end
+		-- Until the first run a player starts at the hotel entrance, later close to the lift.
+		local data = DataService.get(player)
+		local entrance = if data and data.Stats.Runs == 0 then MapService.findMarker(0, "Entrance") else nil
+		return (entrance or MapService.marker(0, "Spawn")).CFrame
 	end)
 	PlayerService.onStateChanged(function(_player, state)
 		if state == "Downed" and #PlayerService.alive() > 0 then

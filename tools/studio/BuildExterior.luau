@@ -11,7 +11,7 @@ local X = {}
 -- Ground, base, tower and city are written in an eighth of their size and scaled up around the middle of
 -- the building, because the playable floors grew three times. The park keeps trees, lamps and cars life-size.
 local SCALE = 8
-local HOLE = 80.5 -- outer face of the playable building
+local HOLE = 68.5 -- outer face of the playable building
 local GRASS, ROAD, PAVE = -0.45, -0.28, -0.18 -- heights of the ground layers, never in one plane
 local RING = 320 -- ring road around the park
 local EDGE = RING + 10 -- the grass ends here, then the city ground starts

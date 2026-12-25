@@ -6,18 +6,18 @@
 --
 -- One floor plan is used for every floor and turned by 180 degrees each time, exactly like the drawing:
 -- arrive on one side, walk around the pool past 3 stations, take the lift on the other side.
--- Local floor plan (north = -Z), numbers in studs. One open floor around a huge pool, no walls inside:
+-- Local floor plan (north = -Z), numbers in studs. One floor around a huge pool, the rooms come from BuildRooms:
 --      west  = arrival cabin        east = lift up, boss plaza in front of it
---      stations on three arms far out: north-west, north, north-east (Fluxy's drawing)
+--      stations on three arms far out: north-west, north, north-east (Fluxy's drawing). Same places in BuildHall
 --      south = waterfalls and treehouses (see BuildHall) and the stairs to the next floor along the window
 
 local Build = {}
 
 local H = 192 -- floor to floor. BuildHall fills it with the colony: rooms, gardens, columns, ceiling
 local SLAB = 4
-local OUT = 640 -- outer wall
-local IN = 300 -- edge of the hole in the middle
-local CUT = 176 -- the corners of the hole are cut off
+local OUT = 544 -- outer wall. 640 until 2026-12-25, Fluxy wanted the inside a little tighter
+local IN = 256 -- edge of the hole in the middle
+local CUT = 150 -- the corners of the hole are cut off: a regular octagon
 local WALL = 4
 local CABIN = 20 -- depth of a lift cabin
 local CABIN_WIDTH = 22
@@ -241,7 +241,9 @@ local function sign(folder, text, size, cframe, color)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 30
+	-- TextScaled stops at 100 pixels, so big boards get fewer pixels per stud. Otherwise their letters stay tiny.
+	local _, breaks = text:gsub("\n", "")
+	gui.PixelsPerStud = math.clamp(100 * (breaks + 1) / size.Y, 5, 30)
 	gui.Parent = board
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(0.94, 0.88)
@@ -302,10 +304,10 @@ local function newFloor(number)
 	return folder, markers, map
 end
 
--- The grand stairs that lead up to this floor: a thin ramp along the north window (local plan), from x -268 up
--- to x -620. On the floor below, which is turned around, that is the south window of the arena.
-local RAMP = { Low = -268, High = -620, Z = -630, Width = 20 }
-local RAMP_HOLE = { -620, -OUT, -578, -620 }
+-- The grand stairs that lead up to this floor: a thin ramp along the north window (local plan), from x -228 up
+-- to x -524. On the floor below, which is turned around, that is the south window of the arena.
+local RAMP = { Low = -228, High = -524, Z = -534, Width = 20 }
+local RAMP_HOLE = { -524, -OUT, -482, -524 }
 
 local function ramp(folder, turn, y)
 	local low, high = Vector3.new(RAMP.Low, y - H, RAMP.Z), Vector3.new(RAMP.High, y, RAMP.Z)
@@ -317,26 +319,27 @@ local function ramp(folder, turn, y)
 	local rail = CFrame.new(-RAMP.Width / 2 - 0.3, 1.7, long * 0.12)
 	part(folder, "Rail", Vector3.new(0.6, 3.4, long * 0.76), frame * rail, C.Glass, see)
 	-- Rail around the hole in the upper floor
-	part(folder, "Rail", Vector3.new(42, 3.4, 0.6), turn * CFrame.new(-599, y + 1.7, -619.7), C.Glass, see)
-	part(folder, "Rail", Vector3.new(0.6, 3.4, 20), turn * CFrame.new(-577.7, y + 1.7, -630), C.Glass, see)
+	part(folder, "Rail", Vector3.new(42, 3.4, 0.6), turn * CFrame.new(-503, y + 1.7, -523.7), C.Glass, see)
+	part(folder, "Rail", Vector3.new(0.6, 3.4, 20), turn * CFrame.new(-481.7, y + 1.7, -534), C.Glass, see)
 end
 
 -- Glass screen in front of the low end of the stairs up. Its gate opens when the next floor was reached.
 local function stairRoom(folder, markers, at)
 	local high = 30
 	local see = { Transparency = 0.7 }
-	-- landing x 232..268, then the ramp. Long enough that nobody can jump onto the ramp from the side.
-	part(folder, "StairGlass", Vector3.new(68, high, 1), at(281, 619) * CFrame.new(0, high / 2, 0), C.Glass, see)
-	part(folder, "StairGlass", Vector3.new(1, high, 19.5), at(232, 630) * CFrame.new(0, high / 2, 0), C.Glass, see)
-	part(folder, "StairPost", Vector3.new(3, high, 2), at(233.5, 619) * CFrame.new(0, high / 2, 0), C.Timber)
-	local over = at(241, 619) * CFrame.new(0, (14 + high) / 2, 0)
+	-- landing x 192..228, then the ramp. Long enough that nobody can jump onto the ramp from the side.
+	part(folder, "StairGlass", Vector3.new(68, high, 1), at(241, 523) * CFrame.new(0, high / 2, 0), C.Glass, see)
+	part(folder, "StairGlass", Vector3.new(1, high, 19.5), at(192, 534) * CFrame.new(0, high / 2, 0), C.Glass, see)
+	part(folder, "StairPost", Vector3.new(3, high, 2), at(193.5, 523) * CFrame.new(0, high / 2, 0), C.Timber)
+	local over = at(201, 523) * CFrame.new(0, (14 + high) / 2, 0)
 	part(folder, "StairTop", Vector3.new(12, high - 14, 2), over, C.Timber)
-	gate(markers, "StairGate", at(241, 619), 12, 14)
-	local board = at(241, 617.7) * CFrame.new(0, 18, 0)
+	gate(markers, "StairGate", at(201, 523), 12, 14)
+	local board = at(201, 521.7) * CFrame.new(0, 18, 0)
 	sign(folder, "STAIRS UP\nopen after the lift", Vector3.new(11, 4, 0.4), board, C.Gate)
 end
 
-local function outerWalls(folder, turn, y, openings)
+-- `front` = half the width of a glass front in the north wall (local plan): the entrance of the hotel.
+local function outerWalls(folder, turn, y, openings, front)
 	-- sides: 0 = north, 1 = west, 2 = south, 3 = east (local plan)
 	for side = 0, 3 do
 		local frame = turn
@@ -356,10 +359,20 @@ local function outerWalls(folder, turn, y, openings)
 			local middle = frame * CFrame.new((w[1] + w[2]) / 2, 0, 0)
 			local top, glass = height - LINTEL, LINTEL - SILL
 			local centre = middle * CFrame.new(0, SILL + glass / 2, 0)
-			part(folder, "OuterWall", Vector3.new(wide, SILL, WALL), middle * CFrame.new(0, SILL / 2, 0), C.Wall)
+			if front and side == 0 then
+				local solid = wide / 2 - front
+				for _, half in { -1, 1 } do
+					local beside = middle * CFrame.new(half * (front + solid / 2), SILL / 2, 0)
+					part(folder, "OuterWall", Vector3.new(solid, SILL, WALL), beside, C.Wall)
+				end
+				local door = middle * CFrame.new(0, SILL / 2, 0)
+				part(folder, "Window", Vector3.new(front * 2, SILL, 0.6), door, C.Glass, { Transparency = 0.74 })
+			else
+				part(folder, "OuterWall", Vector3.new(wide, SILL, WALL), middle * CFrame.new(0, SILL / 2, 0), C.Wall)
+			end
 			part(folder, "Window", Vector3.new(wide, glass, 0.6), centre, C.Glass, { Transparency = 0.74 })
 			part(folder, "OuterWall", Vector3.new(wide, top, WALL), middle * CFrame.new(0, LINTEL + top / 2, 0), C.Wall)
-			local count = math.round(wide / 160) -- wide panes, the posts stand behind the timber arches
+			local count = math.round(wide / 136) -- wide panes, the posts stand behind the timber arches
 			for index = 1, count - 1 do
 				local post = centre * CFrame.new((index / count - 0.5) * wide, 0, 0)
 				part(folder, "Mullion", Vector3.new(4, glass, 3.4), post, C.Timber)
@@ -393,6 +406,9 @@ function Build.shell()
 	-- The open middle always has real water. From far away its edge pulls back, so it reaches 52 studs under the floor.
 	map:SetAttribute("WaterInner", IN + 52)
 	map:SetAttribute("WaterCabins", Vector2.new(OUT + WALL + CABIN, CABIN_WIDTH / 2))
+	-- Shape of the pool for the minimap: half its width, and how much of the corners is cut off.
+	map:SetAttribute("HoleHalf", IN)
+	map:SetAttribute("HoleCut", CUT)
 	-- Always loaded: the far side of a floor is further away than the streaming radius.
 	map.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	local folder = Instance.new("Folder")
@@ -446,7 +462,7 @@ function Build.floor(number)
 		ramp(folder, turn, y)
 	end
 	-- Local west is side 1, east is side 3. The ground floor has no arrival cabin.
-	outerWalls(folder, turn, y, { [1] = not ground, [3] = true })
+	outerWalls(folder, turn, y, { [1] = not ground, [3] = true }, if ground then 54 else nil)
 	if not ground then
 		railing(folder, y)
 	else
@@ -488,17 +504,25 @@ function Build.floor(number)
 	end
 
 	if ground then
-		-- Safe zone: one open lobby around the pool.
-		marker(markers, "Spawn", Vector3.new(10, 1, 10), at(440, -260) * CFrame.new(0, 4, 0))
+		-- Safe zone: the lobby, see BuildLobby. New players start at the entrance and look at the pool, everybody else
+		-- starts closer to the lift and looks at it (RunDirector decides).
+		marker(
+			markers,
+			"Entrance",
+			Vector3.new(10, 1, 10),
+			at(0, -466) * CFrame.new(0, 4, 0) * CFrame.Angles(0, math.pi, 0)
+		)
+		local again = CFrame.lookAt(Vector3.new(374, y + 4, -221), Vector3.new(544, y + 4, 0))
+		marker(markers, "Spawn", Vector3.new(10, 1, 10), turn * again)
 		local spawn = Instance.new("SpawnLocation")
 		spawn.Name = "SpawnPad"
 		spawn.Size = Vector3.new(24, 0.4, 24)
-		spawn.CFrame = at(440, -260) * CFrame.new(0, 0.2, 0)
+		spawn.CFrame = at(374, -221) * CFrame.new(0, 0.2, 0)
 		spawn.Anchored = true
 		spawn.Neutral = true
 		spawn.Duration = 0
 		spawn.Color = C.Lift
-		spawn.Transparency = HIDDEN -- the floor rose of BuildHall shows where players start
+		spawn.Transparency = HIDDEN -- the floor rose of BuildLobby shows where players start
 		spawn.Material = Enum.Material.SmoothPlastic
 		spawn.TopSurface = Enum.SurfaceType.Smooth
 		spawn.Parent = folder
@@ -509,17 +533,17 @@ function Build.floor(number)
 				{ "KioskBlaster", "PULSE BLASTER\nlong range", Color3.fromRGB(255, 190, 70) },
 			}
 		do
-			local x = 430 + index * 24
-			local size, middle = Vector3.new(8, 3, 4), at(x, -300) * CFrame.new(0, 1.5, 0)
+			local x, z = 157 + index * 26, -478
+			local size, middle = Vector3.new(8, 3, 4), at(x, z) * CFrame.new(0, 1.5, 0)
 			part(folder, "KioskBase", size, middle, C.Dark, { Transparency = HIDDEN })
-			put(folder, "Kiosk", at(x, -300) * CFrame.Angles(0, math.pi, 0))
-			local show = at(x, -300) * CFrame.new(0, 4.6, 0) * CFrame.Angles(0, math.pi / 2, 0.5)
+			put(folder, "Kiosk", at(x, z) * CFrame.Angles(0, math.pi, 0))
+			local show = at(x, z) * CFrame.new(0, 4.6, 0) * CFrame.Angles(0, math.pi / 2, 0.5)
 			put(folder, item[1]:gsub("Kiosk", ""), show)
 			part(
 				markers,
 				item[1],
 				Vector3.new(4, 1.2, 1.2),
-				at(x, -300) * CFrame.new(0, 4.4, 0),
+				at(x, z) * CFrame.new(0, 4.4, 0),
 				item[3],
 				{ Material = Enum.Material.Neon, Transparency = HIDDEN }
 			)
@@ -527,30 +551,30 @@ function Build.floor(number)
 				folder,
 				item[2],
 				Vector3.new(9, 3, 0.4),
-				at(x, -305) * CFrame.new(0, 9, 0) * CFrame.Angles(0, math.pi, 0),
+				at(x, z - 5) * CFrame.new(0, 9, 0) * CFrame.Angles(0, math.pi, 0),
 				item[3]
 			)
 		end
 		sign(
 			folder,
 			"HOW TO ESCAPE\n1  Solve the puzzle at a station\n2  Survive while the fuse charges\n3  Carry 3 fuses to the lift\n4  Beat the boss, get in, go up\nStay above the water!",
-			Vector3.new(64, 30, 0.6),
-			at(390, -345) * CFrame.new(0, 15.2, 0) * CFrame.Angles(0, math.pi, 0)
+			Vector3.new(50, 23, 0.6),
+			at(303, -491.6) * CFrame.new(0, 17, 0) * CFrame.Angles(0, math.pi, 0)
 		)
 		sign(
 			folder,
 			"BUILDING MAP\nFloors 1-3   Evergreen\nFloors 4-6   Spark   (closed)\nFloors 7-9   Deep Freeze   (closed)",
-			Vector3.new(60, 24, 0.6),
-			at(475, -345) * CFrame.new(0, 12.2, 0) * CFrame.Angles(0, math.pi, 0)
+			Vector3.new(50, 20, 0.6),
+			at(141, -491.6) * CFrame.new(0, 17, 0) * CFrame.Angles(0, math.pi, 0)
 		)
 	else
-		-- x, z and turn of each station. The turn points its back away from the pool.
-		for index, spot in { { -502, -290, 60 }, { 0, -560, 0 }, { 502, -290, -60 } } do
+		-- x, z and turn of each station. The turn points its back away from the pool, straight along its path.
+		for index, spot in { { -427, -247, 45 }, { 0, -452, 0 }, { 427, -247, -45 } } do
 			local station = at(spot[1], spot[2]) * CFrame.Angles(0, math.rad(spot[3]), 0)
 			marker(markers, "Station" .. index, Vector3.new(4, 1, 4), station)
 			local charger = station * CFrame.new(0, 0, -19)
 			-- robots arrive in a half circle between the station and the pool
-			for number2, away in { { -105, 10 }, { 105, 10 }, { -80, 90 }, { 80, 90 }, { 0, 125 } } do
+			for number2, away in { { -80, 30 }, { 80, 30 }, { -68, 76 }, { 68, 76 }, { 0, 106 } } do
 				local spawnAt = station * CFrame.new(away[1], 0, away[2])
 				local name = "EnemySpawn" .. (index - 1) * 5 + number2
 				marker(markers, name, Vector3.new(3, 1, 3), spawnAt):SetAttribute("Area", index)
@@ -570,14 +594,14 @@ function Build.floor(number)
 		end
 
 		-- Lift panel beside the east door, boss in front of it
-		local panel = at(636.6, -18)
+		local panel = at(540.6, -18)
 		part(folder, "PanelBase", Vector3.new(2, 6, 6), panel * CFrame.new(0, 3, 0), C.Dark, { Transparency = HIDDEN })
 		put(folder, "LiftPanel", panel * CFrame.Angles(0, math.pi / 2, 0))
 		marker(markers, "LiftPanel", Vector3.new(2, 2, 2), panel * CFrame.new(-2, 3, 0))
-		marker(markers, "BossSpawn", Vector3.new(6, 1, 6), at(420, 70))
+		marker(markers, "BossSpawn", Vector3.new(6, 1, 6), at(400, 44))
 
 		-- Heal station at the start of the floor
-		local med = at(-636.4, 22)
+		local med = at(-540.4, 22)
 		part(folder, "MedBase", Vector3.new(2.4, 6, 5), med * CFrame.new(0, 3, 0), C.Wall, { Transparency = HIDDEN })
 		put(folder, "MedStation", med * CFrame.Angles(0, -math.pi / 2, 0))
 		part(
@@ -589,7 +613,7 @@ function Build.floor(number)
 			{ Material = Enum.Material.Neon }
 		)
 
-		for index, spot in { { 350, -50 }, { 560, -60 }, { 560, 120 }, { 420, 200 }, { 335, 150 } } do
+		for index, spot in { { 345, -62 }, { 455, -70 }, { 455, 78 }, { 400, 150 }, { 350, 140 } } do
 			local lift = marker(markers, "EnemySpawn" .. 15 + index, Vector3.new(3, 1, 3), at(spot[1], spot[2]))
 			lift:SetAttribute("Area", 4)
 		end
@@ -621,6 +645,8 @@ function Build.roof()
 	)
 	folder.Parent = map
 end
+
+Build.sign = sign -- BuildLobby writes with it
 
 -- Plain light for the grey box. BuildHall's Hall.light() replaces it, only the water values stay.
 function Build.light()

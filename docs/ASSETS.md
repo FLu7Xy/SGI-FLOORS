@@ -35,7 +35,8 @@ Sources: art/models (python3 export.py). Insert as Import_<batch>, then BuildMod
 | sgi_tower: hotel tower | 97913714221429 | Fluxy | BuildExterior |
 | First robots and props, replaced by V1b | 118410182194970, 88528920337729 | Fluxy | - |
 | Old palette, not used any more | 127921241900209 | Fluxy | - |
-| Slash animation | 522635514 | Roblox | WeaponController |
-| Hold animation | 507768375 | Roblox | WeaponController |
+| Slash animation, only until our own clips are uploaded | 522635514 | Roblox | AnimConfig.Fallback |
+| Hold animation, only until our own clips are uploaded | 507768375 | Roblox | AnimConfig.Fallback |
+| Own clips (ReplicatedStorage.SGIAnims, 9 pieces) | NOT uploaded yet, the ids go into AnimConfig.Uploaded | - | AnimPlayer |
 
 Third-party code: ProfileStore by loleris (Apache-2.0), license in docs/third_party.

@@ -193,15 +193,15 @@ end
 
 -- The path around the pool in local floor coordinates.
 local ROUTE = {
-	{ -654, 0 },
-	{ -470, -20 },
-	{ -486, -280 },
-	{ -260, -400 },
-	{ 0, -541 },
-	{ 260, -400 },
-	{ 486, -280 },
-	{ 440, 30 },
-	{ 654, 0 },
+	{ -558, 0 },
+	{ -400, -16 },
+	{ -414, -236 },
+	{ -221, -330 },
+	{ 0, -434 },
+	{ 221, -330 },
+	{ 414, -236 },
+	{ 374, 20 },
+	{ 558, 0 },
 }
 local floorNow = 0
 local function turned(point, floor)
@@ -518,9 +518,14 @@ for floor = 0, 3 do
 end
 BuildMap.roof()
 local BuildHall = env(game:GetService("ServerStorage").Tools.BuildHall)
-for floor = 0, 3 do
+for floor = 1, 3 do
 	BuildHall.floor(floor)
 end
+local BuildRooms = env(game:GetService("ServerStorage").Tools.BuildRooms)
+for floor = 1, 3 do
+	BuildRooms.floor(floor)
+end
+env(game:GetService("ServerStorage").Tools.BuildLobby).floor()
 BuildHall.roof()
 local partCount = 0
 for _, item in workspace.Map:GetDescendants() do
@@ -1210,9 +1215,124 @@ function scenarios.misuse()
 	return "bad remote arguments, far prompts and attack spam are refused"
 end
 
+-- Strong attacks and the dash: what counts, what is refused.
+function scenarios.moves()
+	fresh()
+	local bot = addBot("Mover", 9, { Weapon = "Baton", Idle = true })
+	bot.Player:SetAttribute("God", true)
+	runUntil(1, function()
+		return false
+	end)
+	local heavy = signalOf(remotes.Heavy, "OnServerEvent")
+	local attack = signalOf(remotes.Attack, "OnServerEvent")
+	local dash = signalOf(remotes.Dash, "OnServerEvent")
+	local function wait(seconds)
+		runUntil(seconds, function()
+			return false
+		end)
+	end
+	local function seenFx(kind)
+		local count = 0
+		for _, message in messages do
+			if message.Args[1] == kind then
+				count += 1
+			end
+		end
+		return count
+	end
+	local function equip(id)
+		signalOf(marker(0, "Kiosk" .. id):FindFirstChildOfClass("ProximityPrompt"), "Triggered"):Fire(bot.Player)
+	end
+	-- A robot that stands still, right in front of the player.
+	local function target(away)
+		local root = PlayerService.root(bot.Player)
+		local robot = EnemyService.spawn("Mower", positionOf(root) + Vector3.new(away, 0, 0)) -- into the hall
+		robot.NextThink = math.huge
+		robot.Root.Anchored = true
+		return robot
+	end
+	RunDirector.devGoToFloor(1)
+	wait(4)
+
+	-- Baton: hits after the wind-up, once, and blocks normal attacks meanwhile
+	local blow = WeaponConfig.Weapons.Baton.Heavy
+	local robot = target(5)
+	local full = robot.Health
+	local point = positionOf(robot.Root)
+	for _, value in { "text", 5, {}, Vector3.new(0 / 0, 0, 0), Vector3.new(1e9, 0, 0) } do
+		heavy:Fire(bot.Player, "Start", value)
+		heavy:Fire(bot.Player, value, point)
+	end
+	heavy:Fire(bot.Player, "Start", nil)
+	wait(1)
+	check(robot.Health == full, "nonsense starts a strong attack")
+	for _ = 1, 20 do
+		heavy:Fire(bot.Player, "Start", point)
+		attack:Fire(bot.Player, point)
+	end
+	check(robot.Health == full, "the strong swing hits without a wind-up")
+	wait(blow.WindUp + 0.2)
+	check(full - robot.Health == blow.Damage, `strong swing did {full - robot.Health} instead of {blow.Damage}`)
+	heavy:Fire(bot.Player, "Start", point)
+	wait(blow.WindUp + 0.2)
+	check(full - robot.Health == blow.Damage, "strong swing cooldown can be skipped")
+	EnemyService.remove(robot)
+
+	-- Blaster: only a full charge shoots, it goes through a row of robots and costs ammo
+	bot.Player:SetAttribute("God", true)
+	RunDirector.devReset()
+	wait(1)
+	local root = PlayerService.root(bot.Player)
+	root.CFrame = CFrame.new(positionOf(marker(0, "KioskBlaster")) + Vector3.new(0, 0, 4))
+	equip("Blaster")
+	check(bot.Player:GetAttribute("Weapon") == "Blaster", "could not pick the blaster")
+	RunDirector.devGoToFloor(1)
+	wait(4)
+	local shot = WeaponConfig.Weapons.Blaster.Heavy
+	local first, second = target(10), target(20)
+	full = first.Health
+	point = positionOf(first.Root)
+	heavy:Fire(bot.Player, "Release", point)
+	heavy:Fire(bot.Player, "Start", nil)
+	check(bot.Player:GetAttribute("Charging") ~= nil, "charging is not shown to the others")
+	attack:Fire(bot.Player, point)
+	wait(0.3)
+	heavy:Fire(bot.Player, "Release", point)
+	check(first.Health == full, "a shot that was not loaded does damage")
+	check(bot.Player:GetAttribute("Charging") == nil, "charging does not end")
+	check(bot.Player:GetAttribute("Ammo") == 16, "a cancelled charge costs ammo")
+	heavy:Fire(bot.Player, "Start", nil)
+	wait(shot.WindUp + 0.05)
+	heavy:Fire(bot.Player, "Release", point)
+	heavy:Fire(bot.Player, "Release", point)
+	check(full - first.Health == shot.Damage, `loaded shot did {full - first.Health} instead of {shot.Damage}`)
+	check(full - second.Health == shot.Damage, "the loaded shot does not go through robots")
+	check(bot.Player:GetAttribute("Ammo") == 16 - shot.Ammo, "the loaded shot costs the wrong ammo")
+	heavy:Fire(bot.Player, "Start", nil)
+	check(bot.Player:GetAttribute("Charging") == nil, "loaded shot cooldown can be skipped")
+
+	-- Going down ends a charge
+	wait(shot.Cooldown)
+	heavy:Fire(bot.Player, "Start", nil)
+	bot.Player:SetAttribute("God", nil)
+	PlayerService.damage(bot.Player, 999)
+	check(bot.Player:GetAttribute("Charging") == nil, "a player who is down keeps charging")
+	dash:Fire(bot.Player)
+	check(seenFx("Dash") == 0, "a player who is down can dash")
+
+	runUntil(8, function()
+		return PlayerService.isAlive(bot.Player)
+	end)
+	for _ = 1, 10 do
+		dash:Fire(bot.Player)
+	end
+	check(seenFx("Dash") == 1, "dash cooldown can be skipped")
+	return "strong swing, loaded shot and dash: damage, wind-up, ammo and cooldowns hold"
+end
+
 local wanted = process.args[1]
 local failed = false
-for _, name in { "solo", "revive", "drown", "leaving", "misuse", "balance" } do
+for _, name in { "solo", "revive", "drown", "leaving", "misuse", "moves", "balance" } do
 	if not wanted or wanted == name then
 		local before = os.clock()
 		local ok, result = xpcall(scenarios[name], function(message)

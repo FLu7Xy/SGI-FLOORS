@@ -34,3 +34,15 @@
 - 2026-12-24: Mist sprites that reach the floor are cut off in a straight line. Keep them higher than half their size, and leave the border of every flipbook cell empty.
 - 2026-12-24: When measuring with FloorController in edit mode, clone Shared too. The cached ViewConfig gave 650 draw calls instead of 460.
 - 2026-12-24: Terrain water ends short of its edge when seen from far away and left a gap at the pool wall. Let it reach well under the floor, and look at a change from far away too.
+- 2026-12-24: The baton had no hold animation, so it hung straight down through the floor. Check a weapon in the resting pose too, not only in the attack.
+- 2026-12-24: Client code can be tried in edit mode: clone Shared and Controllers, give them a made-up player, put the screens into StarterGui. It found nothing broken but showed that the map cut off the lift. Delete everything afterwards.
+- 2026-12-25: More props did not fix an empty map. Building-sized pieces (lift core, balcony, columns, lower ceilings) did.
+- 2026-12-25: TextScaled stops at 100 pixels, so big signs had tiny letters. Use fewer pixels per stud on a big board.
+- 2026-12-25: The evening light makes wood nearly black and brass orange. Pick wood and metal much paler than they should look.
+- 2026-12-25: Paths that just overlap look like a mistake: light lines crossed and tiles met at an angle. A round plate on every joint, and lines that stop at its rim, fixed it everywhere at once.
+- 2026-12-25: Black filling tiles next to black paths looked like broken paths from above. Look at every joint from straight above, not only at eye height.
+- 2026-12-25: Thin light lines (0.5 studs) turn into dashes from 250 studs away. 0.9 stays a line.
+- 2026-12-25: Draw calls keep falling for a while after a big build (502, then 411). Go round all views once before the numbers count.
+- 2026-12-25: A sign standing free above a roof disappears against the bright sky. Give it a dark board on the edge of the roof.
+- 2026-12-25: A sign above a roof is hidden by the roof when you stand close. Put it on the edge of the roof.
+- 2026-12-24: On a small phone about 300 pixels of height are left. Add up all buttons on one side before placing something new.

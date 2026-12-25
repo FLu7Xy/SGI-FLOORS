@@ -38,6 +38,8 @@ end
 return {
 	-- client -> server
 	Attack = get("RemoteEvent", "Attack") :: RemoteEvent, -- (aimPoint: Vector3)
+	Heavy = get("RemoteEvent", "Heavy") :: RemoteEvent, -- (step: "Start" | "Release" | "Cancel", aimPoint: Vector3?)
+	Dash = get("RemoteEvent", "Dash") :: RemoteEvent, -- () only so that the others see the effect
 	-- server -> client
 	Fx = get("RemoteEvent", "Fx") :: RemoteEvent, -- (kind: string, data: table) must arrive: warnings, projectiles
 	FastFx = get("UnreliableRemoteEvent", "FastFx") :: UnreliableRemoteEvent, -- (kind, data) may drop: tracers, hits

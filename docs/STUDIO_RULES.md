@@ -19,6 +19,8 @@
 
 ## Map contract
 - Workspace.Map has the attributes WaterMin, WaterMax, WaterCabins and the folders Floor0..Floor3.
+- The minimap draws the pool from the attributes HoleHalf and HoleCut of Workspace.Map (BuildMap.shell sets them).
+- ReplicatedStorage.SGIAnims holds the animation clips. Never edit them by hand: BuildAnims.all() writes them again.
 - Every floor folder has the attributes Floor and SurfaceY and a Markers folder (names: see MapService).
 - The look can change freely. Do not rename or delete markers. Doors and gates are the parts in Markers.
 - Doors slide up by their own height, so they need space in the wall above them.
@@ -26,8 +28,16 @@
 - The tiles are MaterialVariants (HotelWhite, HotelBlack) in MaterialService. Do not rename them: a part finds its tile by that name.
 - The blue haze is the fog of Lighting. An Atmosphere in Lighting switches fog off, so do not add one. The old one is ServerStorage._OldAtmosphere.
 - SILL and LINTEL (height of the glass) stand in BuildMap and in BuildHall. Change both.
+- The size of a floor stands in more than one builder: OUT, IN and CUT in BuildMap, BuildHall and BuildLobby, OUT and STATIONS also in BuildRooms,
+  HOLE in BuildExterior, and the walking points ROUTE in tools/tests/run.luau. Change them together.
+- HotelKit holds the building pieces and furniture of BuildLobby and BuildRooms. A change there needs both built again.
 - Two blocks must not share a face in the same plane, or they flicker.
-- BuildMap.floor(n) replaces the whole floor n, also changes made by hand.
+- BuildMap.floor(n) replaces the whole floor n, also changes made by hand. After floor(0) run BuildLobby, after floor(1) to (3) run BuildHall, then BuildRooms.
+- BuildLobby.area("Reception") replaces one area of the lobby only. Lobby.names() lists them. BuildRooms.area(1, "Library") does the same on a section floor.
+- BuildHall.floor(n) deletes the rooms of BuildRooms too, because they lie in Hall.Inside. Run BuildRooms.floor(n) again.
+- BuildRooms puts a red rim under every EnemySpawn marker. After moving one: BuildRooms.area(n, "Docks").
+- Floor0 has two start markers: Entrance (first visit) and Spawn (near the lift). RunDirector picks one.
+- Floor0 is built turned by 180 degrees. In the world the entrance is south (+Z) and the lift is west (-X).
 - BuildExterior steps replace their own model in Workspace.Exterior, also changes made by hand. They never touch Workspace.Map.
 - No Terrain ground near the building: WaterService writes voxels there. The outside ground is Parts.
 - The default Baseplate and SpawnLocation are in ServerStorage/_OldTemplate.

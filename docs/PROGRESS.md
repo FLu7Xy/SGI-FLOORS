@@ -1,15 +1,17 @@
 # Progress
 
 ## Now
-- Working on: walls with one glass band and the yellow jungle light with blue haze are in. Next: movement tool, then test, animations
-- Next exact step: Fluxy looks at the new floors, then the first movement tool (fast shoes)
-- Blocked by: nothing
+- Working on: the hotel building (docs/BUILDING_PLAN.md). Lobby and floors 1 to 3 stand as a grey box
+- Next exact step: Fluxy walks through floor 1 and the lobby. After his yes: make floors 1, 2 and 3 different after their bosses, then furniture models and light per area
+- Also open: first playtest of minimap, dash and strong attacks, then the upload of the 9 clips and their ids in AnimConfig
+- Blocked by: Fluxy's yes to the rooms
 
 ## State of each system
 | System | State | Last real playtest | Notes |
 | --- | --- | --- | --- |
 | Project setup (Rojo, tools, checks) | built | - | First sync on the laptop still open |
-| Map ground + floors 1-3 | V1 look, built in Studio | Fluxy, before the V1 look | Solarpunk after Fluxy's references: waterfalls, giant tree, treehouses, farm towers, open rooms, hotel tile floor, star orbs, desks, effects, golden hour. No window walls. 1280 x 1280, 192 high, pool 600 wide, stations on three arms, always loaded (Persistent). Outer walls solid below and above, glass in the middle. Whole place about 8,200 parts, 157 lights. Draw cost in Studio with FloorController at phone range, triangles / draw calls, without robots: lobby 281,000 / 445 to 555, floor 1 up to 257,000 / 420, over the pool 197,000 / 260, arena 60,000 / 171, floor 3 153,000 / 294. About 118,000 of the lobby is the Terrain water in the pool |
+| Lobby (Floor0) | grey box of the hotel, built in Studio, simulated | never | BuildLobby.luau with HotelKit.luau. Phone range, worst of 4 views: 148,000 triangles / 325 draw calls (first version 230,000 / 362). Furniture, screens and shop goods are blocks. Labels on the weapon kiosks are small |
+| Map floors 1-3 | V1 look with hotel rooms as a grey box, built in Studio | Fluxy, before the V1 look | BuildMap, BuildHall, then BuildRooms. 1088 x 1088, 192 high, pool 512 wide (was 1280 and 600). Guest wings, spa, ballroom, kitchen, staff corridor, library; the three floors have the same places in another order. Robots (105 of 105 routes, also into the rooms) and the biggest boss find their ways in Studio. Whole map about 9,400 parts, 180 lights. Phone range, triangles / draw calls without robots: floor 1 up to 208,000 / 426 (was 257,000 / 420), floor 2 180,000 / 377, floor 3 119,000 / 288. About 118,000 is the Terrain water in the pool of the first size |
 | Drawing less (FloorController, ViewConfig) | built, tried in edit mode | never | Hides rooms of floors nobody can see into and small plants far away, on the player's own screen only |
 | Outside: tower, base, park, city | V1 look, built in Studio | - | Tower is 30 meshes (was 880 parts). City, park and ground stay small, no collisions or shadows on city and park. Skyline cards look like cards from high above, so take pictures from low down. Phone speed not measured |
 | Run loop, stations, gates, lifts | built, simulated | never | Bots finish all 3 floors |
@@ -18,6 +20,9 @@
 | Robots and waves | V1 models, simulated | - | Moving blades, drum, arms by code (RobotController). Walking and pathfinding with the models not seen yet |
 | Bosses (3) | V1 models, simulated | - | Same. Arms rise before an attack |
 | Weapons, touch and gamepad input | built | never | Client side, not covered by the simulator |
+| Strong attacks and dash | built, server part simulated | never | Numbers in WeaponConfig (Heavy) and GameConfig (Dash). The dash moves the body on the player's own device |
+| Attack animations | 9 clips, poses compared in Studio | never | swing left and right, heavy swing, gun fire, loading, loaded shot, dash, 2 ways to hold. Not uploaded: a live server shows Roblox's old slash and hold |
+| Minimap | built, tried in edit mode | never | Small around the player, large on M. Phone layout only seen on a big screen |
 | Down, revive, out | built, simulated | never | |
 | HUD, SGI eye, effects | built | never | Client side, not covered by the simulator |
 | Saving (ProfileStore) | built | never | Real store never used yet |
@@ -31,9 +36,10 @@ See docs/GAME_DESIGN.md, section 14. Also:
 
 ## Known gaps
 - When the lift is ready and the water passes 3.5 studs, the expensive water comes back for the last seconds of a floor
-- The new floors are heavier than the ones before (lobby 208,000 triangles then, 283,000 now, and up to 550 draw calls). If phones are slow: smaller numbers in ViewConfig.Range first, then the pool water (118,000)
+- Floor 1 needs up to 426 draw calls, 6 more than the limit in the plan. If phones are slow: smaller numbers in ViewConfig.Range first, then the pool water
+- The rooms are plain blocks: no own models, no damage, no flood marks, and floors 1 to 3 still look alike
 - While the camera moves between floors the rooms appear at once, without a fade
-- The entrance gate is shut and only a prop: players spawn inside
+- The entrance doors are shut and only a prop: players spawn inside
 - The 10 cars stand still; floors above 3 are only the outer shell
 - Light before the outside was built: ClockTime 17.2, latitude 0, Brightness 1.6, Exposure -0.35, Atmosphere density .3 offset .25 haze 0 (also as Old... attributes on Workspace.Exterior)
 - Section 2 does not exist: after floor 3 the run ends with a win screen
@@ -53,3 +59,6 @@ See docs/GAME_DESIGN.md, section 14. Also:
 | 2026-12-24 | Evergreen interior made new after Fluxy's references, window walls gone, 34 new models, leaf backs of robots and plants fixed, FloorController | Any real playtest, FloorController in a running game, phone speed, the balance scenario | 15 |
 | 2026-12-24 | Floor in white, gold and black tile, grass cut to a tenth, 8 living models, effects (orbs, holograms, floor lights, sun beams, haze, leaves, butterflies), own sky, golden-hour light, window glass no longer blocks the sun | Any real playtest, FloorController in a running game, phone speed, effects in motion, the balance scenario | 17 |
 | 2026-12-24 | Outer walls solid at the bottom and top with one big glass band, soft yellow jungle light, blue haze and mist, wall greenery | Any real playtest, phone speed, mist in motion, the balance scenario | 19 |
+| 2026-12-24 | Minimap, dash, heavy swing, loaded shot, 9 own animation clips, streaks, muzzle flash, buttons with cooldown | Any real playtest: how the moves feel, legs while attacking on the run, dash against walls and into the pool, phone, two players | 20 |
+| 2026-12-25 | New lobby as a real hotel (grey box): entrance, reception, equipment, lift hall, lounge, bar, restaurant, shops, showroom, staff wing, balcony with stairs. First visit starts at the entrance. Building plan, old lobby in archive/ | Any real playtest: walking, balcony stairs, the two start points, phone. Simulator scenarios revive, drown, moves, balance. selene (no network) | 21 (old lobby: 20) |
+| 2026-12-25 | Inside 15% tighter (floors 1088, pool 512), new paths with round plates on every joint, hotel rooms on floors 1 to 3 (BuildRooms, HotelKit), yellow light over every station, red rims where robots arrive. Old builders in archive/ (wide-floors) | Any real playtest: walking, fights in the rooms, robots in doorways, phone. Simulator scenarios revive, drown, moves, balance. selene (no network) | 22 (wide floors: 21) |

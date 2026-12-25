@@ -1,6 +1,6 @@
 # SGI FLOORS: game design
 
-Last updated: 2026-12-24. If the code and this file disagree, stop and ask.
+Last updated: 2026-12-25. If the code and this file disagree, stop and ask.
 Labels: DECIDED = agreed with Fluxy. PLACEHOLDER = works for now, not final. OPEN = needs an answer.
 
 ## 1. In one paragraph
@@ -19,14 +19,15 @@ carry the fuses to the lift, survive the boss that wakes up, and leave before th
 One floor: about 4 minutes for a perfect bot, expected 5-7 for people. (PLACEHOLDER)
 
 ## 3. First 5 minutes of a new player
-Ground floor: pick a weapon at a kiosk, read one sign, step into the lift. The first floor is the tutorial: a marker
+First visit: start at the hotel entrance, pick a weapon at a kiosk left of it, walk past the pool to the lift. Later visits
+start near the lift. (DECIDED 2026-12-25) The first floor is the tutorial: a marker
 always shows the next goal. OPEN: test if new players understand it without help.
 
 ## 4. Map
 | Area | Theme | What is there | State |
 | --- | --- | --- | --- |
-| Ground floor | Hotel lobby | Safe zone, weapon kiosks, signs, pool | Grey box |
-| Floors 1-3 | Section 1, Evergreen | 3 stations, floor boss (floor 3: section boss) | Grey box |
+| Ground floor | Resort hotel lobby, no Evergreen (DECIDED 2026-12-25) | Safe zone: entrance, reception, weapon kiosks, lift hall, lounge, bar, restaurant, shops, showroom, staff wing, balcony, pool | Grey box |
+| Floors 1-3 | Section 1, Evergreen inside a hotel | 3 stations (spa, ballroom, kitchen, in another order on every floor), guest wings, staff corridor, library, floor boss (floor 3: section boss) | Rooms are a grey box, plants have the V1 look |
 | Floors 4-6 | Section 2, Spark | | Later |
 | Floors 7-9 | Section 3, Deep Freeze | | Later |
 | Bridge | Mid safe zone | No fight, water stops, shop, an NPC gives the 3 fuses | Later |
@@ -34,16 +35,25 @@ always shows the next goal. OPEN: test if new players understand it without help
 
 - Every floor is the same plan turned around: arrive on one side, lift on the other side. (DECIDED, from the drawing)
 - Every floor and the whole building must feel like a colony: a small city around the water. (DECIDED)
-- Size: a floor is 1280 x 1280 studs and 192 high, the pool 600 wide and open through all floors. (Numbers PLACEHOLDER)
+- Size: a floor is 1088 x 1088 studs and 192 high, the pool 512 wide and open through all floors. (DECIDED 2026-12-25: a little
+  tighter than before, that was 1280 and 600. Exact numbers PLACEHOLDER)
 - The water is so wide on purpose: crossing it must be a real choice, with special tools. (DECIDED, see 13)
-- No walls, gates or barriers inside a floor. (DECIDED)
+- Walls are allowed inside a floor, locked gates are not. Every fight room has two ways out. (DECIDED 2026-12-25, before
+  that: no walls at all) Neither one open hall nor a maze: about 60% open, 25% covered, 15% rooms.
+- How the building looks and the building prompts: docs/BUILDING_PLAN.md
 - The three stations sit far out on their own arms: north-west, north, north-east. A tall yellow light marks each one.
   The boss waits in front of the lift. (DECIDED, from the drawing)
 - The order is kept by the puzzles: only the current station can be used.
+- Paths: one ring of black marble runs parallel to the pool, straight arms lead to the stations and lifts, a round plate lies
+  on every joint. Light lines end at the plates and never cross. No other black floor next to a path. (DECIDED 2026-12-25)
+- Hotel rooms on every section floor: guest wings with two storeys along both lift sides (two connected rooms per side can be
+  entered), a covered court with a back room around every station, a staff corridor as the short but narrow way between
+  stations 1 and 2, an open library between stations 2 and 3. Red rims on the floor show where robots arrive. (DECIDED 2026-12-25)
 - Around it: in the south rock waterfalls under a giant tree, two treehouses and two farm towers. On the lift sides open
-  rooms under timber balconies with walls of leaves between them. Lounge, ponds, greenhouse, desks with blue star orbs and garden beds on the tiles,
+  rooms on the timber balconies above the guest wings. Lounge, ponds, greenhouse, desks with blue star orbs and garden beds on the tiles,
   plant columns, plank ceiling with round flower windows. (Look V1, from Fluxy's seven reference pictures)
-- Everything above the ground is scenery. OPEN: may players get up there? It would be a place to hide from water and
+- Players can walk on the balcony of the lobby. (DECIDED 2026-12-25)
+- On the section floors everything above the ground is scenery. OPEN: may players get up there? It would be a place to hide from water and
   bosses.
 - The grand stairs run along the south window of the arena, closed by a glass screen. (PLACEHOLDER)
 - Stairs open only after the lift reached the next floor, for players who were left behind. (DECIDED: only for going back)
@@ -70,6 +80,19 @@ Plates (light 3 plates at the same time, works alone and in a team).
 
 ## 7. Weapons (PLACEHOLDER)
 Shock Baton (close) and Pulse Blaster (far, 16 shots). Free choice on the ground floor, the choice is saved.
+Strong attack, one per weapon (DECIDED 2026-12-24 that they exist, all numbers PLACEHOLDER):
+- Baton, heavy swing: hits everything in front after 0.4 s, 70 damage, again after 2.5 s.
+- Blaster, loaded shot: hold for 0.9 s and let go, 70 damage, goes through a row of robots, uses 4 shots.
+
+Dash for everybody (DECIDED 2026-12-24, numbers PLACEHOLDER): about 18 studs in the walking direction, again after 2.5 s.
+No protection from damage, not while swimming.
+
+| | Keyboard | Gamepad | Touch |
+| --- | --- | --- | --- |
+| Attack | Mouse / F | R2 | ATTACK |
+| Strong attack | R | L2 | HEAVY / CHARGE |
+| Dash | Q | B | DASH |
+| Large map | M or click on it | D-pad up | tap on it |
 
 ## 8. Money
 | Money | From | For | Kept? |
@@ -86,7 +109,9 @@ OPEN. Never sold: anything that removes the danger.
 
 ## 11. Style
 Outside (from Fluxy's reference picture): tall glass tower in two halves with a golden atrium between them, hanging gardens, solar panels and a lotus crown, wide warm glass base, park, pale low-poly city, early evening.
-Inside, Section 1 Evergreen = solarpunk. (DECIDED) Polished hotel floor: white marble tiles with gold seams, black marble paths, gold and black floor roses. Grass only in islands with a curb, about a tenth of the floor. (DECIDED 2026-12-24) Blue glowing star orbs, terrariums, hanging glass drops and root baskets, holograms, butterflies, falling leaves. Timber, stone, running water, one giant tree, open rooms, solar flowers, plants everywhere. No walls full of lit windows: Fluxy finds them ugly. (DECIDED 2026-12-24)
+The building: a five-star resort hotel run by a tech company. (DECIDED 2026-12-25) Real layout, proportions, materials and light, low-poly models. References for the building: Control, Control Resonant, Abiotic Factor, The Last of Us.
+Lobby: pale stone, walnut, brass, black marble paths, grid ceiling, small trees in stone pots only. Red = SGI and nothing else, yellow = the way and nothing else. (DECIDED 2026-12-25)
+Inside, Section 1 Evergreen = solarpunk inside a hotel. (DECIDED) Floor 1 tidy garden, floor 2 pipes and puddles, floor 3 roots and darkness, after their bosses. (DECIDED 2026-12-25, not built) Polished hotel floor: white marble tiles with gold seams, black marble paths, gold and black floor roses. Grass only in islands with a curb, about a tenth of the floor. (DECIDED 2026-12-24) Blue glowing star orbs, terrariums, hanging glass drops and root baskets, holograms, butterflies, falling leaves. Timber, stone, running water, one giant tree, open rooms, solar flowers, plants everywhere. No walls full of lit windows: Fluxy finds them ugly. (DECIDED 2026-12-24)
 Outer walls of every floor: solid at the bottom (0 to 44) and the top (152 to 188), one big band of glass with wide panes in the middle. (DECIDED 2026-12-24)
 Light of Section 1: jungle in soft yellow light, golden sky, blue haze in the distance, bright enough to play in. (DECIDED 2026-12-24) OPEN: every later section gets its own light. The light is the same everywhere so far, because only Section 1 exists.
 Robots are SGI's garden machines. Red eye = under SGI's control, yellow eye and red outline = about to hit, dark eye = asleep. (Look V1)
@@ -96,7 +121,7 @@ Boats, water monsters, quests, crafting, day and night, hard mode, lucky wheel, 
 
 ## 13. Later
 - Movement tools for the big floors: fast walking shoes, skates, surfing across the water. (DECIDED direction, not built.
-  Until then the walk past all stations takes about 105 s per floor)
+  Until then the walk past all stations takes about 90 s per floor)
 - SGI changes the rules by how the team plays (idea, not agreed)
 - New weapons and abilities (DECIDED direction)
 

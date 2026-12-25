@@ -6,6 +6,10 @@ return table.freeze({
 	Shot = "rbxasset://sounds/electronicpingshort.wav",
 	Hit = "rbxasset://sounds/swordlunge.wav",
 	-- To be made later:
+	Dash = "",
+	HeavyHit = "",
+	ChargeUp = "",
+	ChargedShot = "",
 	Charge = "",
 	WaterRise = "",
 	LiftRide = "",

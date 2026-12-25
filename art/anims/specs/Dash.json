@@ -1,0 +1,636 @@
+{
+ "name": "Dash",
+ "rbx_name": "SGI_Dash",
+ "_intent": "Shot forward like a sprinter out of the blocks: body flat, front knee high, arms thrown back, then the feet catch the ground.",
+ "fps": 30,
+ "duration": 0.3333,
+ "loop": false,
+ "priority": "Action3",
+ "markers": {},
+ "weapon": null,
+ "sheet": [
+  "side",
+  "front"
+ ],
+ "w": 640,
+ "h": 560,
+ "margin": 1.12,
+ "plain": true,
+ "preview": true,
+ "report": true,
+ "views": {
+  "side": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "tq": [
+   0.92,
+   0.38,
+   0.14
+  ]
+ },
+ "properties": {
+  "ARM_IK_FK.L": 0.0,
+  "ARM_IK_FK.R": 0.0,
+  "LEG_IK_FK.L": 0.0,
+  "LEG_IK_FK.R": 0.0
+ },
+ "keyframes": [
+  {
+   "t": 0.0,
+   "ease": "out",
+   "_note": "drops into it",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -6,
+      0,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      10,
+      0,
+      0
+     ]
+    },
+    "ROOT": {
+     "loc": [
+      0,
+      0,
+      -0.03
+     ]
+    },
+    "TORSO": {
+     "rot": [
+      -10,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.R": {
+     "rot": [
+      -40,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.R": {
+     "rot": [
+      55,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.R": {
+     "rot": [
+      -10,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.L": {
+     "rot": [
+      12,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.L": {
+     "rot": [
+      20,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.L": {
+     "rot": [
+      10,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      24,
+      0,
+      40
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -70,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -30,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      10,
+      0,
+      -12
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -40,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.0667,
+   "ease": "smooth",
+   "_note": "full stretch",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -22,
+      8,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      38,
+      -6,
+      0
+     ]
+    },
+    "ROOT": {
+     "loc": [
+      0,
+      0,
+      -0.29
+     ]
+    },
+    "TORSO": {
+     "rot": [
+      -28,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.R": {
+     "rot": [
+      -72,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.R": {
+     "rot": [
+      92,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.R": {
+     "rot": [
+      6,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.L": {
+     "rot": [
+      64,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.L": {
+     "rot": [
+      14,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.L": {
+     "rot": [
+      34,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      72,
+      0,
+      24
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -10,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      8,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      62,
+      0,
+      -26
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -16,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.1667,
+   "ease": "in",
+   "_note": "flies, legs still opening",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -24,
+      10,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      40,
+      -8,
+      0
+     ]
+    },
+    "ROOT": {
+     "loc": [
+      0,
+      0,
+      -0.23
+     ]
+    },
+    "TORSO": {
+     "rot": [
+      -30,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.R": {
+     "rot": [
+      -80,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.R": {
+     "rot": [
+      80,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.R": {
+     "rot": [
+      4,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.L": {
+     "rot": [
+      72,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.L": {
+     "rot": [
+      22,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.L": {
+     "rot": [
+      40,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      80,
+      0,
+      26
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -6,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      14,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      70,
+      0,
+      -30
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -10,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.2667,
+   "ease": "smooth",
+   "_note": "coming down, weapon arm swings around the side",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -10,
+      5,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      20,
+      -4,
+      0
+     ]
+    },
+    "ROOT": {
+     "loc": [
+      0,
+      0,
+      -0.2
+     ]
+    },
+    "TORSO": {
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.R": {
+     "rot": [
+      -68,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.R": {
+     "rot": [
+      56,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.R": {
+     "rot": [
+      12,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.L": {
+     "rot": [
+      48,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.L": {
+     "rot": [
+      34,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.L": {
+     "rot": [
+      20,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      34,
+      0,
+      58
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -34,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      22,
+      0,
+      -32
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -30,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.3333,
+   "ease": "smooth",
+   "_note": "front foot catches the ground",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      4,
+      0,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "ROOT": {
+     "loc": [
+      0,
+      0,
+      -0.21
+     ]
+    },
+    "TORSO": {
+     "rot": [
+      6,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.R": {
+     "rot": [
+      -52,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.R": {
+     "rot": [
+      30,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.R": {
+     "rot": [
+      16,
+      0,
+      0
+     ]
+    },
+    "FK_UpperLeg.L": {
+     "rot": [
+      22,
+      0,
+      0
+     ]
+    },
+    "FK_LowerLeg.L": {
+     "rot": [
+      42,
+      0,
+      0
+     ]
+    },
+    "FK_Foot.L": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -14,
+      0,
+      20
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -66,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -30,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -26,
+      0,
+      -26
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -44,
+      0,
+      0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

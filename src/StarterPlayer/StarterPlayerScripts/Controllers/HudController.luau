@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.Config.GameConfig)
@@ -212,6 +213,13 @@ local function buildTeam(screen: ScreenGui)
 		Size = UDim2.fromOffset(150, 110),
 		BackgroundTransparency = 1,
 	}, screen)
+	local function arrange()
+		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		holder.Position = UDim2.fromOffset(8, if touch then Make.mapPixels(screen) + 10 else 4) -- under the small map
+	end
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrange)
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	arrange()
 	local rows: { TextLabel } = {}
 	for index = 1, GameConfig.MaxPlayers - 1 do
 		rows[index] = Make.label({

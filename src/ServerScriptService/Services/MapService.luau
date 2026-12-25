@@ -5,7 +5,7 @@
 --
 -- Markers: Spawn, ArrivalZone, ArrivalDoor, DepartZone, DepartDoor, LiftPanel, BossSpawn, MedStation,
 -- EnemySpawn1.., Station1..3 (puzzle anchor), Charger1..3, StairGate (stairs up from this floor),
--- KioskBaton, KioskBlaster (ground floor)
+-- KioskBaton, KioskBlaster, Entrance (ground floor: where new players start, everybody else starts at Spawn)
 
 local TweenService = game:GetService("TweenService")
 

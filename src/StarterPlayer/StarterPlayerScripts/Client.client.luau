@@ -12,7 +12,9 @@ for _, name in
 		"WaterController",
 		"FloorController",
 		"RobotController",
+		"MoveController",
 		"WeaponController",
+		"MinimapController",
 	}
 do
 	local controller = require(Controllers:WaitForChild(name) :: any) :: { start: () -> () }

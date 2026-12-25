@@ -1,0 +1,445 @@
+{
+ "name": "ChargedShot",
+ "rbx_name": "SGI_ChargedShot",
+ "_intent": "The loaded shot: arms punch forward, then the recoil throws the blaster over the shoulder and bends the whole back.",
+ "fps": 30,
+ "duration": 0.6333,
+ "loop": false,
+ "priority": "Action2",
+ "markers": {},
+ "weapon": "Blaster",
+ "sheet": [
+  "side",
+  "game"
+ ],
+ "w": 640,
+ "h": 560,
+ "margin": 1.12,
+ "plain": true,
+ "preview": true,
+ "report": true,
+ "views": {
+  "side": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "tq": [
+   0.92,
+   0.38,
+   0.14
+  ]
+ },
+ "properties": {
+  "ARM_IK_FK.L": 0.0,
+  "ARM_IK_FK.R": 0.0,
+  "LEG_IK_FK.L": 0.0,
+  "LEG_IK_FK.R": 0.0
+ },
+ "keyframes": [
+  {
+   "t": 0.0,
+   "ease": "in",
+   "_note": "coiled",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -6,
+      -24,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      4,
+      22,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      13.8,
+      -52.6,
+      -13.8
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -119.0,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      12.3,
+      -18.2,
+      23.0
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -6.1,
+      14.3,
+      71.3
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -88.8,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -2.2,
+      0.1,
+      3.1
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.0667,
+   "ease": "out",
+   "_note": "punches forward, SHOT",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      -10,
+      6,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      6,
+      -4,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -18.4,
+      -52.7,
+      -7.6
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -109.2,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      12.4,
+      -31.9,
+      48.8
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -17.7,
+      51.3,
+      16.6
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -88.6,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -2.6,
+      0.2,
+      4.3
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.1667,
+   "ease": "out",
+   "_note": "thrown back",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      24,
+      -14,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      -10,
+      10,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -84.5,
+      -32.7,
+      -3.2
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -34.6,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      -7.9,
+      -5.4,
+      20.2
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -44.5,
+      25.0,
+      17.1
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -72.8,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -2.0,
+      0.1,
+      2.8
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.3,
+   "ease": "smooth",
+   "_note": "hangs at the top",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      20,
+      -12,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      -8,
+      8,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -73.5,
+      -35.6,
+      2.6
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -57.2,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      7.1,
+      -9.8,
+      25.8
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -37.2,
+      26.1,
+      16.5
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -79.8,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -2.3,
+      0.2,
+      3.2
+     ]
+    }
+   }
+  },
+  {
+   "t": 0.6333,
+   "ease": "smooth",
+   "_note": "ready",
+   "bones": {
+    "UpTorso": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "HEAD": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "FK_UpperArm.R": {
+     "rot": [
+      -20.3,
+      -44.7,
+      -15.3
+     ]
+    },
+    "FK_LowerArm.R": {
+     "rot": [
+      -83.8,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.R": {
+     "rot": [
+      10.5,
+      -21.0,
+      40.5
+     ]
+    },
+    "FK_UpperArm.L": {
+     "rot": [
+      -15.2,
+      27.6,
+      41.4
+     ]
+    },
+    "FK_LowerArm.L": {
+     "rot": [
+      -75.2,
+      0.0,
+      0.0
+     ]
+    },
+    "FK_Hand.L": {
+     "rot": [
+      -2.1,
+      0.1,
+      3.4
+     ]
+    }
+   }
+  }
+ ],
+ "prop": {
+  "name": "Blaster",
+  "attach": "RightHand",
+  "grip_bone": {
+   "pos": [
+    0,
+    1.0316,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "parts": [
+   {
+    "name": "Blaster0",
+    "size": [
+     0.5,
+     0.6,
+     2.56
+    ],
+    "pos": [
+     0,
+     0.42,
+     0.26999999999999996
+    ],
+    "colour": [
+     0.8823529411764706,
+     0.8823529411764706,
+     0.8431372549019608
+    ]
+   },
+   {
+    "name": "Blaster1",
+    "size": [
+     0.55,
+     0.35,
+     0.5
+    ],
+    "pos": [
+     0,
+     0.52,
+     -0.85
+    ],
+    "colour": [
+     0.9411764705882353,
+     0.8431372549019608,
+     0.3137254901960784
+    ]
+   },
+   {
+    "name": "Blaster2",
+    "size": [
+     0.3,
+     0.7,
+     0.4
+    ],
+    "pos": [
+     0,
+     0.019999999999999962,
+     0.55
+    ],
+    "colour": [
+     0.23529411764705882,
+     0.27450980392156865,
+     0.3137254901960784
+    ]
+   }
+  ],
+  "points": {
+   "tip": [
+    0,
+    1.3,
+    0
+   ]
+  }
+ },
+ "pose_only": [
+  "UpperTorso",
+  "Head",
+  "RightUpperArm",
+  "RightLowerArm",
+  "RightHand",
+  "LeftUpperArm",
+  "LeftLowerArm",
+  "LeftHand"
+ ]
+}

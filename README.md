@@ -51,9 +51,15 @@ game.ServerStorage.Dev:Invoke("floor", 3)  -- jump to floor 3
 | `tools/studio/BuildModels.luau` | Turns uploaded models into templates in ServerStorage.Models |
 | `art/models/` | Blender scripts, FBX files and previews of every model |
 | `art/textures/` | Scripts and pictures of the floor tiles, the sky and the effects |
-| `tools/studio/BuildHall.luau` | Fills every floor: tiles, columns, rooms, plants, orbs, effects, roof. Also the golden-hour light and the shadows |
+| `tools/studio/HotelKit.luau` | Walls, columns, lamps and furniture of the hotel. BuildLobby and BuildRooms build with it |
+| `tools/studio/BuildLobby.luau` | Builds the hotel lobby on the ground floor, area by area |
+| `tools/studio/BuildRooms.luau` | Builds the hotel rooms on floors 1 to 3: guest wings, spa, ballroom, kitchen, staff corridor, library |
+| `docs/BUILDING_PLAN.md` | How the building should look, the build order and the building prompts |
+| `tools/studio/BuildHall.luau` | Fills floors 1 to 3: tiles, paths, columns, balconies, plants, orbs, effects, roof. Also the golden-hour light and the shadows |
 | `tools/studio/BuildExterior.luau` | Builds the outside: tower, glass base, park, city, evening light |
 | `tools/tests/run.luau` | Plays whole runs with bots, without Studio |
+| `tools/studio/BuildAnims.luau` | Makes the animation clips in ReplicatedStorage.SGIAnims. Written by `art/anims/mk_specs.py` |
+| `art/anims/` | The poses of every clip (`clips.py`), a preview without Blender (`preview.py`, `gif.py`) and the pictures |
 | `docs/` | Game design, progress, Studio rules, assets, lessons |
 
 ## Checks
@@ -63,13 +69,18 @@ stylua --check src tools
 selene src
 rojo build default.project.json -o build/test.rbxl
 lune run tools/tests/run          all scenarios (some minutes)
-lune run tools/tests/run solo     one scenario: solo, revive, drown, leaving, misuse, balance
+lune run tools/tests/run solo     one scenario: solo, revive, drown, leaving, misuse, moves, balance
 ```
 
 ## Rebuild the map (deletes hand-made changes on that floor!)
 
 Studio command bar, in edit mode: `require(game.ServerStorage.Tools.BuildMap:Clone()).floor(1)`
-and after that always `require(game.ServerStorage.Tools.BuildHall:Clone()).floor(1)`, because BuildMap replaces the whole floor
+and after that always `require(game.ServerStorage.Tools.BuildHall:Clone()).floor(1)`, because BuildMap replaces the whole floor,
+and then `require(game.ServerStorage.Tools.BuildRooms:Clone()).floor(1)`, because BuildHall replaces the rooms
+Ground floor: `require(game.ServerStorage.Tools.BuildMap:Clone()).floor(0)`, then `require(game.ServerStorage.Tools.BuildLobby:Clone()).floor()`
 Then `.shadows()` of BuildHall once. `.materials()` (tiles) and `.light()` (sky, light, haze) only when their numbers changed
+
+Animations after a change in `art/anims/clips.py`: `python3 art/anims/mk_specs.py` (needs numpy, scipy, opencv), then in Studio
+`require(game.ServerStorage.Tools.BuildAnims:Clone()).all()`. The moment of a hit stands twice: marker Hit in the clip and WindUp in WeaponConfig
 
 Outside, one step at a time: `require(game.ServerStorage.Tools.BuildExterior:Clone()).ground()`, then `.base()`, `.tower()`, `.park()`, `.city()`, `.sky()`

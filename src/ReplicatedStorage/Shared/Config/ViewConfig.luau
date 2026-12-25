@@ -42,6 +42,11 @@ return table.freeze({
 		BasketCyan = 480,
 		Orb = 480,
 		OrbCyan = 480,
+		-- hotel
+		HotelRug = 380,
+		HotelProp = 420,
+		HotelScreen = 420,
+		HotelPot = 480,
 		-- seen from far away
 		OrbShell = 540,
 		GiantFlower = 620,

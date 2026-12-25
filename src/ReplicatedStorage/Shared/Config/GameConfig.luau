@@ -17,6 +17,14 @@ return table.freeze({
 		RegenDelay = 5,
 	}),
 
+	-- Quick burst in the walking direction. No protection from damage. Not while swimming: crossing the pool has to
+	-- stay a choice with its own tools (GAME_DESIGN, section 13).
+	Dash = table.freeze({
+		Speed = 90,
+		Seconds = 0.2,
+		Cooldown = 2.5,
+	}),
+
 	Oxygen = table.freeze({
 		Seconds = 20, -- a full tank
 		RefillSeconds = 3,

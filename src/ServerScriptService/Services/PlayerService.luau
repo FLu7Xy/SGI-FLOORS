@@ -36,7 +36,7 @@ local stateListeners: { (Player, string, string) -> () } = {}
 local spawnListeners: { (Player, Model) -> () } = {}
 local reviveListeners: { (Player, Player) -> () } = {}
 local runActive = false
-local spawnAt: () -> CFrame = function()
+local spawnAt: (Player) -> CFrame = function(_player)
 	return CFrame.new(0, 5, 0)
 end
 
@@ -124,7 +124,7 @@ local function setupCharacter(player: Player, record: Record, character: Model, 
 	end)
 
 	local offset = Vector3.new(math.random(-3, 3), 0, math.random(-3, 3))
-	character:PivotTo(spawnAt() + offset)
+	character:PivotTo(spawnAt(player) + offset)
 	setState(player, record, "Alive")
 	for _, listener in spawnListeners do
 		task.spawn(listener, player, character)
@@ -165,7 +165,7 @@ function PlayerService.onRevived(listener: (Player, Player) -> ()) -- (revived, 
 	table.insert(reviveListeners, listener)
 end
 
-function PlayerService.setSpawnProvider(provider: () -> CFrame)
+function PlayerService.setSpawnProvider(provider: (Player) -> CFrame)
 	spawnAt = provider
 end
 

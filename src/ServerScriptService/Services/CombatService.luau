@@ -15,10 +15,22 @@ local PlayerService = require(script.Parent.PlayerService)
 
 local CombatService = {}
 
-type Arms = { Weapon: string, NextAttack: number, Ammo: number, ReloadAt: number? }
+type Arms = {
+	Weapon: string,
+	NextAttack: number,
+	NextHeavy: number,
+	ChargeFrom: number?, -- since when a "Charge" weapon is loading up
+	Ammo: number,
+	ReloadAt: number?,
+}
+-- What a normal and a strong attack have in common
+type Blow = { Damage: number, Range: number, Arc: number?, Knockback: number }
 
 local AIM_HELP = 1.2 -- extra studs around a robot that still count as a hit
+local STRONG_HELP = 2.4 -- the same for a loaded shot, its beam is thick
+local LEVEL_WITHIN = 8 -- a loaded shot at something this much lower or higher flies level, else the floor stops it
 local COOLDOWN_SLACK = 0.04 -- network jitter
+local HEAVY_SLACK = 0.15 -- the same for strong attacks: start and release travel one after the other
 
 local arms: { [Player]: Arms } = {}
 
@@ -61,8 +73,10 @@ local function equip(player: Player, weaponId: string)
 	if not weapon then
 		return
 	end
-	local state: Arms = { Weapon = weaponId, NextAttack = 0, Ammo = 0, ReloadAt = nil }
+	-- A new table also cancels a strong attack that is on its way (see onHeavy).
+	local state: Arms = { Weapon = weaponId, NextAttack = 0, NextHeavy = 0, ChargeFrom = nil, Ammo = 0, ReloadAt = nil }
 	arms[player] = state
+	player:SetAttribute("Charging", nil)
 	setAmmo(player, state, weapon.Magazine or 0)
 	player:SetAttribute("Reloading", false)
 	if player.Character then
@@ -75,54 +89,84 @@ local function flatUnit(vector: Vector3): Vector3?
 	return if flat.Magnitude > 0.05 then flat.Unit else nil
 end
 
-local function swing(player: Player, root: BasePart, weapon: WeaponConfig.Weapon, aimPoint: Vector3)
+local function swing(player: Player, root: BasePart, blow: Blow, aimPoint: Vector3)
 	local facing = flatUnit(aimPoint - root.Position) or flatUnit(root.CFrame.LookVector)
-	Net.FastFx:FireAllClients("Swing", { Player = player })
 	if not facing then
 		return
 	end
-	local minDot = math.cos(math.rad((weapon.Arc or 90) / 2))
+	local minDot = math.cos(math.rad((blow.Arc or 90) / 2))
 	for _, robot in EnemyService.targets() do
 		local offset = robot.Root.Position - root.Position
 		local direction = flatUnit(offset)
 		local flatDistance = Vector3.new(offset.X, 0, offset.Z).Magnitude
-		local reachable = flatDistance <= weapon.Range + robot.Radius and math.abs(offset.Y) < robot.Root.Size.Y / 2 + 6
+		local reachable = flatDistance <= blow.Range + robot.Radius and math.abs(offset.Y) < robot.Root.Size.Y / 2 + 6
 		local close = flatDistance <= robot.Radius + 2.5 -- hugging a big boss always hits
 		if reachable and (close or (direction and direction:Dot(facing) >= minDot)) then
-			local push = (direction or facing) * weapon.Knockback + Vector3.new(0, 6, 0)
-			EnemyService.damage(robot, weapon.Damage, player, push)
+			local push = (direction or facing) * blow.Knockback + Vector3.new(0, 6, 0)
+			EnemyService.damage(robot, blow.Damage, player, push)
 		end
 	end
 end
 
-local function shoot(player: Player, root: BasePart, weapon: WeaponConfig.Weapon, aimPoint: Vector3)
-	local origin = root.Position + Vector3.new(0, 1.4, 0)
+-- A normal shot stops at the first robot. A strong one goes through every robot up to the first wall.
+local function shoot(player: Player, root: BasePart, blow: Blow, aimPoint: Vector3, strong: boolean)
+	local origin = root.Position + Vector3.new(0, if strong then 0.4 else 1.4, 0)
+	local help = if strong then STRONG_HELP else AIM_HELP
 	local offset = aimPoint - origin
+	if strong and math.abs(offset.Y) < LEVEL_WITHIN then
+		offset = Vector3.new(offset.X, 0, offset.Z)
+	end
 	if offset.Magnitude < 0.1 then
 		return
 	end
 	local direction = offset.Unit
-	local wall = workspace:Raycast(origin, direction * weapon.Range, EnemyService.worldParams())
-	local reach = if wall then (wall.Position - origin).Magnitude else weapon.Range
-	local best: EnemyService.Robot? = nil
-	local bestAlong = reach
+	local wall = workspace:Raycast(origin, direction * blow.Range, EnemyService.worldParams())
+	local reach = if wall then (wall.Position - origin).Magnitude else blow.Range
+	local hits: { EnemyService.Robot } = {}
+	local stopsAt = reach
 	for _, robot in EnemyService.targets() do
 		local toRobot = robot.Root.Position - origin
 		local along = toRobot:Dot(direction)
-		if along > 0 and along - robot.Radius < bestAlong then
+		if along > 0 and along - robot.Radius < stopsAt then
 			local miss = toRobot - direction * along
 			local side = Vector3.new(miss.X, 0, miss.Z).Magnitude
 			local up = math.abs(miss.Y)
-			if side <= robot.Radius + AIM_HELP and up <= robot.Root.Size.Y / 2 + AIM_HELP then
-				best = robot
-				bestAlong = along
+			if side <= robot.Radius + help and up <= robot.Root.Size.Y / 2 + help then
+				if not strong then
+					table.clear(hits)
+					stopsAt = along
+				end
+				table.insert(hits, robot)
 			end
 		end
 	end
-	Net.FastFx:FireAllClients("Tracer", { Player = player, From = origin, To = origin + direction * bestAlong })
-	if best then
-		EnemyService.damage(best, weapon.Damage, player, direction * weapon.Knockback)
+	Net.FastFx:FireAllClients(
+		"Tracer",
+		{ Player = player, From = origin, To = origin + direction * stopsAt, Strong = strong }
+	)
+	for _, robot in hits do
+		EnemyService.damage(robot, blow.Damage, player, direction * blow.Knockback)
 	end
+end
+
+local function useAmmo(player: Player, state: Arms, weapon: WeaponConfig.Weapon, amount: number)
+	setAmmo(player, state, math.max(0, state.Ammo - amount))
+	if state.Ammo <= 0 then
+		state.ReloadAt = os.clock() + (weapon.ReloadSeconds or 1)
+		player:SetAttribute("Reloading", true)
+	end
+end
+
+-- The aim point from a client, or nil when it is nonsense.
+local function checked(root: BasePart, aimPoint: unknown): Vector3?
+	if typeof(aimPoint) ~= "Vector3" then
+		return nil
+	end
+	local point = aimPoint :: Vector3
+	if point ~= point or (point - root.Position).Magnitude > 2000 then
+		return nil
+	end
+	return point
 end
 
 local function onAttack(player: Player, aimPoint: unknown)
@@ -131,28 +175,72 @@ local function onAttack(player: Player, aimPoint: unknown)
 	if not state or not root or not PlayerService.isAlive(player) then
 		return
 	end
-	if typeof(aimPoint) ~= "Vector3" then
-		return
-	end
-	local point = aimPoint :: Vector3
-	if point ~= point or (point - root.Position).Magnitude > 2000 then
-		return -- NaN or nonsense
-	end
+	local point = checked(root, aimPoint)
 	local now = os.clock()
-	if now < state.NextAttack - COOLDOWN_SLACK or state.ReloadAt then
+	if not point or now < state.NextAttack - COOLDOWN_SLACK or state.ReloadAt or state.ChargeFrom then
 		return
 	end
 	local weapon = WeaponConfig.Weapons[state.Weapon]
 	state.NextAttack = math.max(now, state.NextAttack) + weapon.Cooldown
 	if weapon.Kind == "Melee" then
+		Net.FastFx:FireAllClients("Swing", { Player = player })
 		swing(player, root, weapon, point)
+	else
+		useAmmo(player, state, weapon, 1)
+		shoot(player, root, weapon, point, false)
+	end
+end
+
+local function stopCharge(player: Player, state: Arms)
+	state.ChargeFrom = nil
+	player:SetAttribute("Charging", nil)
+end
+
+-- "Swing" weapons: Start hits after the wind-up. "Charge" weapons: Start loads up, Release shoots when it is full.
+local function onHeavy(player: Player, step: unknown, aimPoint: unknown)
+	local state = arms[player]
+	local root = PlayerService.root(player)
+	if not state or not root or not PlayerService.isAlive(player) then
 		return
 	end
-	setAmmo(player, state, state.Ammo - 1)
-	shoot(player, root, weapon, point)
-	if state.Ammo <= 0 then
-		state.ReloadAt = now + (weapon.ReloadSeconds or 1)
-		player:SetAttribute("Reloading", true)
+	local weapon = WeaponConfig.Weapons[state.Weapon]
+	local heavy = weapon.Heavy
+	local now = os.clock()
+	local from = state.ChargeFrom
+
+	if step == "Cancel" then
+		stopCharge(player, state)
+	elseif step == "Release" and from then
+		stopCharge(player, state)
+		local point = checked(root, aimPoint)
+		if point and now - from >= heavy.WindUp - HEAVY_SLACK then
+			state.NextHeavy = now + heavy.Cooldown
+			state.NextAttack = now + heavy.Recover
+			useAmmo(player, state, weapon, heavy.Ammo or 0)
+			shoot(player, root, heavy, point, true)
+		end
+	elseif step == "Start" and not from and now >= state.NextHeavy - HEAVY_SLACK and not state.ReloadAt then
+		if heavy.Mode == "Charge" then
+			state.ChargeFrom = now
+			player:SetAttribute("Charging", workspace:GetServerTimeNow())
+			return
+		end
+		local point = checked(root, aimPoint)
+		if not point or now < state.NextAttack - HEAVY_SLACK then
+			return
+		end
+		state.NextHeavy = now + heavy.Cooldown
+		state.NextAttack = now + heavy.WindUp + heavy.Recover
+		Net.FastFx:FireAllClients("HeavySwing", { Player = player })
+		task.delay(heavy.WindUp, function()
+			local body = PlayerService.root(player)
+			-- Another weapon, down or gone in the meantime: no hit.
+			if arms[player] ~= state or not body or not PlayerService.isAlive(player) then
+				return
+			end
+			Net.FastFx:FireAllClients("Slam", { Player = player })
+			swing(player, body, heavy, point)
+		end)
 	end
 end
 
@@ -169,6 +257,13 @@ end
 
 function CombatService.start()
 	Net.Attack.OnServerEvent:Connect(onAttack)
+	Net.Heavy.OnServerEvent:Connect(onHeavy)
+	PlayerService.onStateChanged(function(player, state)
+		local current = arms[player]
+		if current and state ~= "Alive" then
+			stopCharge(player, current)
+		end
+	end)
 
 	PlayerService.onSpawned(function(player, character)
 		local state = arms[player]
