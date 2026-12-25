@@ -4,9 +4,9 @@
 
 export type Floor = {
 	Name: string,
-	ChargeSeconds: number, -- one fuse in the charger
+	ChargeSeconds: number, -- one fuse in the fuse machine
 	LiftSeconds: number, -- lift power-up after the 3rd fuse. The boss is awake during this
-	WaveBudgets: { number }, -- enemy points per charge (see EnemyConfig.Cost)
+	WaveBudgets: { number }, -- enemy points of every wave at fuse 1, 2, 3 (see EnemyConfig: Cost, WaveEverySeconds)
 	Boss: string,
 	BossMustDie: boolean, -- true: the lift stays locked until the boss is beaten
 	SequenceLength: number, -- colour-order puzzle
@@ -17,7 +17,7 @@ local floors: { Floor } = {
 		Name = "Evergreen - Lobby Gardens",
 		ChargeSeconds = 35,
 		LiftSeconds = 70,
-		WaveBudgets = { 4, 5, 6 },
+		WaveBudgets = { 3, 3, 4 },
 		Boss = "Pruner",
 		BossMustDie = false,
 		SequenceLength = 4,
@@ -26,7 +26,7 @@ local floors: { Floor } = {
 		Name = "Evergreen - Glasshouse",
 		ChargeSeconds = 40,
 		LiftSeconds = 85,
-		WaveBudgets = { 6, 8, 10 },
+		WaveBudgets = { 4, 5, 6 },
 		Boss = "Sprinkler",
 		BossMustDie = false,
 		SequenceLength = 5,
@@ -35,7 +35,7 @@ local floors: { Floor } = {
 		Name = "Evergreen - Canopy",
 		ChargeSeconds = 45,
 		LiftSeconds = 100,
-		WaveBudgets = { 9, 11, 13 },
+		WaveBudgets = { 6, 7, 8 },
 		Boss = "Overgrowth",
 		BossMustDie = true,
 		SequenceLength = 6,

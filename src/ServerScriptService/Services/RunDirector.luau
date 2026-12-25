@@ -1,6 +1,7 @@
 --!strict
 -- The whole run, step by step:
---   Lobby -> Riding -> Stations (puzzle, charge, puzzle, charge, puzzle, charge) -> LiftCharging -> LiftReady
+--   Lobby -> Riding -> Stations (3 times: puzzle, start the fuse machine, survive while it fills) -> LiftCharging
+--   -> LiftReady
 --   -> Riding -> next floor ... -> Victory, or Defeat when nobody can stand up any more -> Lobby
 -- Other services do the work; this one decides when.
 
@@ -20,6 +21,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local EnemyService = require(script.Parent.EnemyService)
 local FuseService = require(script.Parent.FuseService)
 local LiftService = require(script.Parent.LiftService)
+local MachineService = require(script.Parent.MachineService)
 local MapService = require(script.Parent.MapService)
 local PlayerService = require(script.Parent.PlayerService)
 local PuzzleService = require(script.Parent.PuzzleService)
@@ -29,12 +31,14 @@ local WaterService = require(script.Parent.WaterService)
 local RunDirector = {}
 
 local LAST_FLOOR = #RunConfig.Floors
+local ROOM_REACHED = 45 -- studs from the middle of the next tech room: the robots on the way stop coming
 
 local phase = "Lobby"
 local floor = 0
 local station = 0
 local kinds: { string } = {}
 local chargeEnd: number? = nil
+local goingTo: number? = nil -- the next tech room, 0 = the lift. A few robots keep coming until somebody is there
 local liftEnd: number? = nil
 local rideMoveAt: number? = nil
 local rideEnd: number? = nil
@@ -80,10 +84,17 @@ end
 
 local startStation: (number) -> ()
 
+local function teamSize(): number
+	return math.max(1, #PlayerService.joined())
+end
+
 local function finishCharge()
 	chargeEnd = nil
 	clearTimer()
+	MachineService.setState(floor, station, "Full")
 	FuseService.makeReady(station)
+	EnemyService.startTrickle(teamSize())
+	goingTo = if station < RunConfig.FusesPerFloor then station + 1 else 0
 	WaterService.creep(WaterConfig.CreepPerSecond, surfaceY() + WaterConfig.CreepLimit)
 	SGIService.say("FuseReady")
 	if station < RunConfig.FusesPerFloor then
@@ -95,15 +106,18 @@ local function finishCharge()
 	end
 end
 
+-- A player switched the fuse machine on: SGI notices, the water rises and waves come until the fuse is full.
 local function startCharge()
 	local current = config()
-	local players = math.max(1, #PlayerService.joined())
 	chargeEnd = now() + current.ChargeSeconds
-	setTimer(`Charging fuse {station} / {RunConfig.FusesPerFloor}`, current.ChargeSeconds)
-	setObjective("SGI noticed the power! Survive while the fuse charges")
-	setBeacon("CHARGER", MapService.marker(floor, "Charger" .. station).Position)
+	goingTo = nil
+	PuzzleService.clear()
+	MachineService.fill(floor, station, current.ChargeSeconds)
+	setTimer(`Filling fuse {station} / {RunConfig.FusesPerFloor}`, current.ChargeSeconds)
+	setObjective("SGI noticed the power! Survive while the fuse fills up")
+	setBeacon("FUSE MACHINE", MapService.marker(floor, "Charger" .. station).Position)
 	WaterService.riseTo(surfaceY() + WaterConfig.AfterCharge[station], current.ChargeSeconds)
-	EnemyService.startWave(current.WaveBudgets[station], players)
+	EnemyService.startWaves(current.WaveBudgets[station], teamSize())
 	SGIService.say(if station == 1 then "Noticed" else "Wave")
 end
 
@@ -113,12 +127,22 @@ function startStation(index: number)
 	local kind = kinds[index]
 	local anchor = MapService.marker(floor, "Station" .. index).CFrame
 	setObjective(PuzzleConfig.Objectives[kind])
-	setBeacon(`STATION {index}`, anchor.Position)
+	setBeacon(`TECH ROOM {index}`, anchor.Position)
+	-- Only the current station of a running floor may start charging.
+	local function mayStart(): boolean
+		return phase == "Stations" and station == index and not chargeEnd
+	end
 	PuzzleService.begin(kind, anchor, config().SequenceLength, function()
-		-- Only the current station of a running floor may start charging.
-		if phase == "Stations" and station == index and not chargeEnd then
-			startCharge()
+		if not mayStart() then
+			return
 		end
+		setObjective("The fuse machine has power. Get ready, then start it")
+		setBeacon("START THE MACHINE", MapService.marker(floor, "Charger" .. index).Position)
+		MachineService.arm(floor, index, function()
+			if mayStart() then
+				startCharge()
+			end
+		end)
 	end)
 end
 
@@ -126,13 +150,16 @@ local function enterFloor(number: number)
 	floor = number
 	station = 0
 	chargeEnd, liftEnd = nil, nil
+	goingTo = nil
+	MachineService.clear()
+	LiftService.resetDisplays(number)
 	RunState.set("Floor", number)
 	RunState.set("FloorName", config().Name)
 	RunState.set("FloorY", surfaceY())
 	PlayerService.clearLastGround()
 	EnemyService.setFloor(number)
 	FuseService.beginFloor(number)
-	BossService.place(number, config().Boss, math.max(1, #PlayerService.joined()))
+	BossService.place(number, config().Boss, teamSize())
 	kinds = PuzzleService.shuffledKinds()
 	for _, player in PlayerService.joined() do
 		DataService.reachedFloor(player, number)
@@ -152,6 +179,8 @@ end
 local function startLiftPower()
 	local current = config()
 	setPhase("LiftCharging")
+	goingTo = nil
+	EnemyService.stopWaves()
 	liftEnd = now() + current.LiftSeconds
 	setTimer("Lift powering up", current.LiftSeconds)
 	setObjective(
@@ -200,6 +229,8 @@ local function showResult(result: string, moment: string)
 	setBeacon("", nil)
 	chargeEnd, liftEnd, rideMoveAt, rideEnd = nil, nil, nil, nil
 	resultEnd = now() + RunConfig.ResultSeconds
+	goingTo = nil
+	MachineService.clear()
 	PuzzleService.clear()
 	FuseService.clear()
 	BossService.clear()
@@ -234,12 +265,15 @@ local function reset()
 	riders = {}
 	resultEnd = nil
 	chargeEnd, liftEnd, rideMoveAt, rideEnd = nil, nil, nil, nil
+	goingTo = nil
+	MachineService.clear()
 	PuzzleService.clear()
 	FuseService.clear()
 	BossService.clear()
 	EnemyService.clear()
 	clearTimer()
 	for number = 0, LAST_FLOOR do
+		LiftService.resetDisplays(number)
 		for _, name in { "DepartDoor", "ArrivalDoor", "StairGate" } do
 			MapService.setOpen(number, name, false, true)
 		end
@@ -275,6 +309,18 @@ local function stepRide(time: number)
 	end
 end
 
+-- Has somebody arrived in this tech room?
+local function someoneIn(index: number): boolean
+	local room = MapService.marker(floor, "Station" .. index).Position
+	for _, player in PlayerService.alive() do
+		local root = PlayerService.root(player)
+		if root and (root.Position - room).Magnitude < ROOM_REACHED then
+			return true
+		end
+	end
+	return false
+end
+
 function RunDirector.surfaceY(): number
 	return surfaceY()
 end
@@ -306,6 +352,9 @@ function RunDirector.step()
 	elseif phase == "Stations" then
 		if chargeEnd and time >= chargeEnd then
 			finishCharge()
+		elseif goingTo and goingTo > 0 and someoneIn(goingTo) then
+			goingTo = nil
+			EnemyService.stopWaves()
 		end
 	elseif phase == "LiftCharging" then
 		if liftEnd and time >= liftEnd then
@@ -342,6 +391,7 @@ end
 
 function RunDirector.start(runFolder: Folder)
 	PuzzleService.start(runFolder)
+	MachineService.start(LAST_FLOOR)
 	FuseService.start(LAST_FLOOR, runFolder, onInserted)
 	BossService.start(onBossDefeated)
 	EconomyService.start(LAST_FLOOR)
@@ -375,6 +425,10 @@ function RunDirector.devSkipTimer()
 	elseif liftEnd then
 		liftEnd = now()
 	end
+end
+
+function RunDirector.devStartMachine()
+	MachineService.startNow()
 end
 
 function RunDirector.devGoToFloor(number: number)

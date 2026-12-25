@@ -1,5 +1,5 @@
 --!strict
--- The three fuses of a floor: ready in the charger -> carried on a player's back -> in the lift panel.
+-- The three fuses of a floor: ready in the fuse machine -> carried on a player's back -> in the lift panel.
 -- A fuse can never be lost: it drops on the last solid floor its carrier stood on.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local RunConfig = require(Shared.Config.RunConfig)
 local RunState = require(Shared.RunState)
+local MachineService = require(script.Parent.MachineService)
 local MapService = require(script.Parent.MapService)
 local ModelService = require(script.Parent.ModelService)
 local PlayerService = require(script.Parent.PlayerService)
@@ -96,6 +97,10 @@ function take(player: Player, fuse: Fuse)
 		return
 	end
 	clearModel(fuse)
+	local station = if fuse.State == "Ready" then table.find(fuses, fuse) else nil
+	if station then
+		MachineService.setState(currentFloor, station, "Empty")
+	end
 	local slot = #carriedBy(player)
 	fuse.State = "Carried"
 	fuse.Carrier = player

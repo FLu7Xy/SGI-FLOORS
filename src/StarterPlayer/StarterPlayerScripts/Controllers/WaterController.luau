@@ -1,6 +1,6 @@
 --!strict
 -- Flat water sheets under the floors, as long as the server has no Terrain water there (RunState "WaterWet").
--- Six parts instead of about 160,000 triangles. The height comes from the shared clock, like everywhere else.
+-- A few parts instead of about 160,000 triangles. The height comes from the shared clock, like everywhere else.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -30,16 +30,17 @@ function WaterController.start()
 	local folder = Make.new("Folder", { Name = "WaterSheets" }, workspace)
 	local sheets: { Sheet } = {}
 	-- The same regions as in WaterService: x1, z1, x2, z2
-	for _, r in
-		{
-			{ -x, -z, x, -inner },
-			{ -x, inner, x, z },
-			{ -x, -inner, -inner, inner },
-			{ inner, -inner, x, inner },
-			{ -cabinX, -cabinZ, -x, cabinZ },
-			{ x, -cabinZ, cabinX, cabinZ },
-		}
-	do
+	local regions = {
+		{ -x, -z, x, -inner },
+		{ -x, inner, x, z },
+		{ -x, -inner, -inner, inner },
+		{ inner, -inner, x, inner },
+	}
+	if cabinX > x then
+		table.insert(regions, { -cabinX, -cabinZ, -x, cabinZ })
+		table.insert(regions, { x, -cabinZ, cabinX, cabinZ })
+	end
+	for _, r in regions do
 		local part: Part = Make.new("Part", {
 			Name = "Sheet",
 			Anchored = true,

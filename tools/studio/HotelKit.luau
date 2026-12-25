@@ -9,6 +9,7 @@ local Tools = game:GetService("ServerStorage").Tools
 local Hall = require(Tools.BuildHall:Clone()).tools
 local part, disc, tile, put = Hall.part, Hall.disc, Hall.tile, Hall.put
 
+local SOFT = 0.35 -- all room lamps. At 1 pale walls are pure white
 local HotelKit = {}
 
 local TOP = 188 -- ceiling, same as BuildMap
@@ -87,10 +88,11 @@ function HotelKit.at(base, S)
 	end
 	K.drum = drum
 
+	-- Judge it with the camera really standing in the room: Studio only draws the lights near its own camera.
 	function K.lamp(parent, x, y, z, range, brightness, color)
 		local p = part(parent, "HotelLight", V3(1, 1, 1), at(x, y, z), C.Lamp, nil, false, 1)
 		local l = Instance.new("PointLight")
-		l.Color, l.Range, l.Brightness = color or C.Lamp, range, brightness
+		l.Color, l.Range, l.Brightness = color or C.Lamp, range, brightness * SOFT
 		l.Parent = p
 	end
 

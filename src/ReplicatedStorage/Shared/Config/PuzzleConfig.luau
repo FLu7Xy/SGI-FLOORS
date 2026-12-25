@@ -1,5 +1,5 @@
 --!strict
--- The three grey-box puzzles. One of each per floor, in a random order every run. PLACEHOLDER numbers.
+-- The three grey-box puzzles. A solved puzzle gives the fuse machine of that tech room power. One of each per floor, in a random order every run. PLACEHOLDER numbers.
 
 return table.freeze({
 	Kinds = table.freeze({ "Breakers", "Sequence", "Plates" }),

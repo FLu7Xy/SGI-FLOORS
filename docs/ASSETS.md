@@ -10,7 +10,7 @@ Sources: art/models (python3 export.py). Insert as Import_<batch>, then BuildMod
 | Evergreen palette (colour texture of the batches eg_...) | 98195870397122 | Fluxy | BuildModels |
 | Waterfall streaks | 112002168517102 | Fluxy | BuildHall |
 | sgi_robots V1b: 3 robots, 3 bosses, same look, backs of the leaves fixed | 130335489406222 | Fluxy | RobotBody |
-| sgi_props V1b: charger, lift panel, heal station, kiosk, fuse, weapons, puzzle bodies | 81851544598651 | Fluxy | BuildMap, services |
+| sgi_props V1b: charger (not in the map since 2026-12-25, TechRoom builds the fuse machine from blocks), lift panel, heal station, kiosk, fuse, weapons, puzzle bodies | 81851544598651 | Fluxy | BuildMap, services |
 | sgi_kit: Evergreen kit | 111783737779194 | Fluxy | BuildHall, BuildExterior |
 | sgi_kit2: edge column, lantern | 127494260223087 | Fluxy | BuildHall |
 | sgi_kit3: home, gallery and shop fronts (not used any more), grass | 123758607065293 | Fluxy | BuildHall |

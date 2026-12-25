@@ -34,7 +34,8 @@ Start a playtest, switch the command bar to **Server** and run for example:
 print(game.ServerStorage.Dev:Invoke("help"))
 game.ServerStorage.Dev:Invoke("god")       -- no damage, on/off
 game.ServerStorage.Dev:Invoke("solve")     -- solve the current puzzle
-game.ServerStorage.Dev:Invoke("skip")      -- end the charging or lift timer
+game.ServerStorage.Dev:Invoke("start")     -- switch on the fuse machine that has power
+game.ServerStorage.Dev:Invoke("skip")      -- end the filling or lift timer
 game.ServerStorage.Dev:Invoke("fuses")     -- all 3 fuses into the lift
 game.ServerStorage.Dev:Invoke("boss")      -- destroy the awake boss
 game.ServerStorage.Dev:Invoke("floor", 3)  -- jump to floor 3
@@ -54,6 +55,8 @@ game.ServerStorage.Dev:Invoke("floor", 3)  -- jump to floor 3
 | `tools/studio/HotelKit.luau` | Walls, columns, lamps and furniture of the hotel. BuildLobby and BuildRooms build with it |
 | `tools/studio/BuildLobby.luau` | Builds the hotel lobby on the ground floor, area by area |
 | `tools/studio/BuildRooms.luau` | Builds the hotel rooms on floors 1 to 3: guest wings, spa, ballroom, kitchen, staff corridor, library |
+| `tools/studio/LiftKit.luau` | The lifts: steel doors, floor display, cabin, lift wall |
+| `tools/studio/TechRoom.luau` | SGI's tech room with the fuse machine, one per station |
 | `docs/BUILDING_PLAN.md` | How the building should look, the build order and the building prompts |
 | `tools/studio/BuildHall.luau` | Fills floors 1 to 3: tiles, paths, columns, balconies, plants, orbs, effects, roof. Also the golden-hour light and the shadows |
 | `tools/studio/BuildExterior.luau` | Builds the outside: tower, glass base, park, city, evening light |

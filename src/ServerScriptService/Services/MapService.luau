@@ -4,7 +4,7 @@
 -- SurfaceY and a Markers folder. Scripts only use marker names, so the look of the map can change freely.
 --
 -- Markers: Spawn, ArrivalZone, ArrivalDoor, DepartZone, DepartDoor, LiftPanel, BossSpawn, MedStation,
--- EnemySpawn1.., Station1..3 (puzzle anchor), Charger1..3, StairGate (stairs up from this floor),
+-- EnemySpawn1.., Station1..3 (puzzle anchor in the tech room), Charger1..3 (fuse machine), StairGate (stairs up from this floor),
 -- KioskBaton, KioskBlaster, Entrance (ground floor: where new players start, everybody else starts at Spawn)
 
 local TweenService = game:GetService("TweenService")
@@ -16,6 +16,7 @@ local OPEN_TIME = 0.8
 local map: Instance
 local floors: { [number]: Instance } = {}
 local closedDoors: { [BasePart]: { CFrame: CFrame, Size: Vector3 } } = {}
+local closedLeaves: { [BasePart]: CFrame } = {}
 
 function MapService.start()
 	map = workspace:WaitForChild("Map")
@@ -72,7 +73,18 @@ function MapService.isInside(zone: BasePart, position: Vector3): boolean
 	return math.abs(point.X) <= half.X and math.abs(point.Y) <= half.Y and math.abs(point.Z) <= half.Z
 end
 
--- Doors and gates roll up like a shutter: the tall ones would stick out of the floor above if they slid.
+local function move(part: BasePart, goal: { [string]: any }, instant: boolean?)
+	if instant then
+		for property, value in goal do
+			(part :: any)[property] = value
+		end
+	else
+		TweenService:Create(part, TweenInfo.new(OPEN_TIME, Enum.EasingStyle.Quad), goal):Play()
+	end
+end
+
+-- Gates roll up like a shutter: the tall ones would stick out of the floor above if they slid. A door that has parts
+-- with the attribute Slide (studs along their own X) is invisible itself and opens by moving these leaves.
 -- Closing is immediate for collisions.
 function MapService.setOpen(floor: number, name: string, open: boolean, instant: boolean?)
 	local door = MapService.findMarker(floor, name)
@@ -91,12 +103,29 @@ function MapService.setOpen(floor: number, name: string, open: boolean, instant:
 		cframe += Vector3.new(0, size.Y / 2 - 0.5, 0)
 		size = Vector3.new(size.X, 1, size.Z)
 	end
-	if instant then
-		door.Size = size
-		door.CFrame = cframe
-	else
-		local goal = { Size = size, CFrame = cframe }
-		TweenService:Create(door, TweenInfo.new(OPEN_TIME, Enum.EasingStyle.Quad), goal):Play()
+	local leaves = false
+	for _, leaf in door:GetChildren() do
+		local slide = leaf:GetAttribute("Slide")
+		if leaf:IsA("BasePart") and type(slide) == "number" then
+			leaves = true
+			local shut = closedLeaves[leaf] or leaf.CFrame
+			closedLeaves[leaf] = shut
+			move(leaf, { CFrame = if open then shut * CFrame.new(slide, 0, 0) else shut }, instant)
+		end
+	end
+	if not leaves then
+		move(door, { Size = size, CFrame = cframe }, instant)
+	end
+end
+
+-- Text on the small screen of a door: a child called Display with a SurfaceGui. Doors without one stay quiet.
+function MapService.setDisplay(floor: number, name: string, text: string, color: Color3)
+	local door = MapService.findMarker(floor, name)
+	local display = door and door:FindFirstChild("Display")
+	local label = display and display:FindFirstChildWhichIsA("TextLabel", true)
+	if label then
+		label.Text = text
+		label.TextColor3 = color
 	end
 end
 

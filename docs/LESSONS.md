@@ -46,3 +46,8 @@
 - 2026-12-25: A sign standing free above a roof disappears against the bright sky. Give it a dark board on the edge of the roof.
 - 2026-12-25: A sign above a roof is hidden by the roof when you stand close. Put it on the edge of the roof.
 - 2026-12-24: On a small phone about 300 pixels of height are left. Add up all buttons on one side before placing something new.
+- 2026-12-25: The lift cabins hung outside the wall and looked like a box glued to the tower. Rooms that players use belong inside the outer wall. Look at every change from outside too.
+- 2026-12-25: Studio only draws the lamps near its own camera. All pictures of the hotel rooms were taken from far away, so nobody saw that the lamps burned pale walls to pure white. Put the camera into the room, wait 2 seconds, then judge light and colours.
+- 2026-12-25: On phones and low quality lamps may not be drawn at all. The alarm therefore also turns glowing lines red, not only a lamp.
+- 2026-12-25: FloorController keeps listening to the Hall folders after a measurement in edit mode and hid rooms that were built later. Measure with a copy without the DescendantAdded and DescendantRemoving lines.
+- 2026-12-25: The simulator sent robots along a few fixed points, and with walls inside they stayed behind. They use a real grid of the floor now (run.luau). The balance numbers from before mean nothing.

@@ -13,12 +13,26 @@ local PlayerService = require(script.Parent.PlayerService)
 
 local LiftService = {}
 
+local READY = Color3.fromRGB(255, 205, 70) -- yellow = the way
+local QUIET = Color3.fromRGB(150, 200, 220)
+
+local function name(floor: number): string
+	return if floor == 0 then "L" else tostring(floor)
+end
+
 local boardEnd: number? = nil
 
 function LiftService.openDeparture(floor: number)
 	boardEnd = nil
 	RunState.set("BoardEnd", 0)
 	MapService.setOpen(floor, "DepartDoor", true)
+	MapService.setDisplay(floor, "DepartDoor", `{name(floor)} ▲`, READY)
+end
+
+-- What stands over the lift doors of a floor while nothing moves.
+function LiftService.resetDisplays(floor: number)
+	MapService.setDisplay(floor, "DepartDoor", "- -", QUIET)
+	MapService.setDisplay(floor, "ArrivalDoor", name(floor), QUIET)
 end
 
 -- Call every step while a departure cabin is open. Returns the riders when it leaves.
@@ -56,6 +70,7 @@ end
 
 function LiftService.depart(floor: number, riders: { Player })
 	MapService.setOpen(floor, "DepartDoor", false)
+	MapService.setDisplay(floor, "DepartDoor", `{name(floor + 1)} ▲`, QUIET)
 	for _, player in riders do
 		Net.Ride:FireClient(player, RunConfig.RideSeconds)
 	end

@@ -4,15 +4,16 @@ Last updated: 2026-12-25. If the code and this file disagree, stop and ask.
 Labels: DECIDED = agreed with Fluxy. PLACEHOLDER = works for now, not final. OPEN = needs an answer.
 
 ## 1. In one paragraph
-1-4 players are locked in a flooded high-tech hotel run by SGI, a mad AI. To go up they must charge three fuses per
-floor. Charging takes so much power that SGI notices: it raises the water and sends robots. The team has to hold out,
+1-4 players are locked in a flooded high-tech hotel run by SGI, a mad AI. To go up they must fill three fuses per
+floor. A fuse machine takes so much power that SGI notices: it raises the water and sends robots. The team has to hold out,
 carry the fuses to the lift, survive the boss that wakes up, and leave before the floor is under water. (DECIDED)
 
 ## 2. Core loop (DECIDED)
-1. Arrive on a floor, walk around the pool to a station
-2. Solve the station's puzzle, the charger starts
-3. SGI notices: water rises, a wave of robots comes
-4. Take the charged fuse, the next station starts (3 stations)
+1. Arrive on a floor, walk around the pool to a tech room (3 on every floor)
+2. Solve the puzzle in front of it: the fuse machine gets power
+3. Get ready, then start the machine yourself. That wakes SGI: the water rises and waves of robots come without a break
+   until the fuse is full (DECIDED 2026-12-25)
+4. Take the full fuse. On the way to the next tech room only a few robots come (DECIDED 2026-12-25)
 5. Put 3 fuses into the lift. It powers up slowly and the boss wakes up
 6. Survive, get in, ride one floor up
 
@@ -27,7 +28,7 @@ always shows the next goal. OPEN: test if new players understand it without help
 | Area | Theme | What is there | State |
 | --- | --- | --- | --- |
 | Ground floor | Resort hotel lobby, no Evergreen (DECIDED 2026-12-25) | Safe zone: entrance, reception, weapon kiosks, lift hall, lounge, bar, restaurant, shops, showroom, staff wing, balcony, pool | Grey box |
-| Floors 1-3 | Section 1, Evergreen inside a hotel | 3 stations (spa, ballroom, kitchen, in another order on every floor), guest wings, staff corridor, library, floor boss (floor 3: section boss) | Rooms are a grey box, plants have the V1 look |
+| Floors 1-3 | Section 1, Evergreen inside a hotel | 3 tech rooms (inside the spa, ballroom and kitchen, in another order on every floor), guest wings, staff corridor, library, floor boss (floor 3: section boss) | Rooms are a grey box, plants have the V1 look |
 | Floors 4-6 | Section 2, Spark | | Later |
 | Floors 7-9 | Section 3, Deep Freeze | | Later |
 | Bridge | Mid safe zone | No fight, water stops, shop, an NPC gives the 3 fuses | Later |
@@ -47,8 +48,13 @@ always shows the next goal. OPEN: test if new players understand it without help
 - Paths: one ring of black marble runs parallel to the pool, straight arms lead to the stations and lifts, a round plate lies
   on every joint. Light lines end at the plates and never cross. No other black floor next to a path. (DECIDED 2026-12-25)
 - Hotel rooms on every section floor: guest wings with two storeys along both lift sides (two connected rooms per side can be
-  entered), a covered court with a back room around every station, a staff corridor as the short but narrow way between
+  entered), a covered court around every tech room, a staff corridor as the short but narrow way between
   stations 1 and 2, an open library between stations 2 and 3. Red rims on the floor show where robots arrive. (DECIDED 2026-12-25)
+- Tech room: behind every court, 88 wide, 44 deep, 30 high, with a wide front door and one door on each side. In it stands
+  the fuse machine: a big battery with glass tubes, the energy inside rises like a liquid while the fuse fills. White light
+  normally, red while SGI is angry. (DECIDED 2026-12-25, look from Fluxy's pictures)
+- Lifts are inside the building: steel doors that slide open, a floor display, call button, plants, a cabin with wood walls
+  and a steel handrail. Next to the working one stands a closed one, in the lobby four. (DECIDED 2026-12-25)
 - Around it: in the south rock waterfalls under a giant tree, two treehouses and two farm towers. On the lift sides open
   rooms on the timber balconies above the guest wings. Lounge, ponds, greenhouse, desks with blue star orbs and garden beds on the tiles,
   plant columns, plank ceiling with round flower windows. (Look V1, from Fluxy's seven reference pictures)
@@ -65,6 +71,11 @@ always shows the next goal. OPEN: test if new players understand it without help
 - Alone: get back up twice per run. (PLACEHOLDER)
 - Everybody down or out: the run is lost, back to the ground floor.
 - Never allowed: losing a fuse for good, dying without a warning.
+
+- Waves: while a machine fills (35, 40, 45 s on floor 1, 2, 3) a new wave starts every 10 s, never more than 12 robots at once. Points per
+  wave at fuse 1, 2, 3: floor 1 has 3, 3, 4, floor 2 has 4, 5, 6, floor 3 has 6, 7, 8, and 50% more for every extra player. (PLACEHOLDER)
+- On the way: one or two robots every 9 s, at most 3 alive (one more per extra player), until somebody is in the next
+  tech room, and after the 3rd fuse until all fuses are in the lift. (PLACEHOLDER)
 
 Robots (names PLACEHOLDER): Trimmer (fast, close), Sprayer (shoots), Mower (slow, hits hard).
 

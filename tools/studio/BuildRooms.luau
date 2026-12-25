@@ -11,6 +11,8 @@
 
 local Tools = game:GetService("ServerStorage").Tools
 local HotelKit = require(Tools.HotelKit:Clone())
+local LiftKit = require(Tools.LiftKit:Clone())
+local TechRoom = require(Tools.TechRoom:Clone())
 local sign = require(Tools.BuildMap:Clone()).sign
 local C, Hall, finish, brass = HotelKit.C, HotelKit.Hall, HotelKit.finish, HotelKit.brass
 local part, tile, put, row = Hall.part, Hall.tile, Hall.put, Hall.row
@@ -127,134 +129,132 @@ end
 
 ---------------------------------------------------------------- the places around the stations
 
--- Roofed galleries on three sides of an open court, a room behind it. The station stands in the court, its light and
--- the solar flower go up through the opening. `K` starts at the station, -Z = away from the pool.
+-- An open court with a roofed gallery on both sides. Behind it SGI's tech room with the fuse machine, and a hotel room on
+-- both sides of that. Everywhere two ways out or more. `K` starts at the station, -Z = away from the pool.
 local ROOF, TOP = 24, 27.6
-local function court(folder, K, name)
+local function court(folder, K, name, number)
 	local box, at = K.box, K.at
-	-- roof in one U, with a brass edge
-	box(folder, "HotelCore", -66, 66, ROOF, TOP, -80, -46, C.Walnut, M.Wood, true)
+	TechRoom.build(folder, K, number)
 	for _, side in { -1, 1 } do
-		local x1, x2 = math.min(side * 34, side * 66), math.max(side * 34, side * 66)
-		box(folder, "HotelCore", x1, x2, ROOF, TOP, -46, 28, C.Walnut, M.Wood, true)
+		local function span(a, b)
+			return math.min(side * a, side * b), math.max(side * a, side * b)
+		end
+		-- roof of the gallery and of the room behind it, with a brass edge
+		local x1, x2 = span(34, 66)
+		box(folder, "HotelCore", x1, x2, ROOF, TOP, -33.4, 28, C.Walnut, M.Wood, true)
 		brass(box(folder, "HotelBrass", x1 - 0.4, x2 + 0.4, ROOF - 0.5, TOP + 0.5, 28, 28.8, C.Brass, M.Metal))
-		local inner = side * 34
-		brass(box(folder, "HotelBrass", inner - 0.4, inner + 0.4, ROOF - 0.5, TOP + 0.5, -46, 28, C.Brass, M.Metal))
+		brass(
+			box(
+				folder,
+				"HotelBrass",
+				side * 34 - 0.4,
+				side * 34 + 0.4,
+				ROOF - 0.5,
+				TOP + 0.5,
+				-33.4,
+				28,
+				C.Brass,
+				M.Metal
+			)
+		)
 		for _, z in { 24, -10 } do
 			K.post(folder, side * 37, z, ROOF, 5)
 			K.post(folder, side * 63, z, ROOF, 5)
 		end
 		-- low walls on the outer side, a gap in the middle
-		for _, z in { { -46, -20 }, { 0, 21 } } do
-			local wall1, wall2 = math.min(side * 64, side * 66), math.max(side * 64, side * 66)
-			box(folder, "HotelWall", wall1, wall2, 0, 3.4, z[1], z[2], C.Stone, M.Plaster, true)
-			brass(box(folder, "HotelBrass", wall1 - 0.3, wall2 + 0.3, 3.4, 3.8, z[1], z[2], C.Brass, M.Metal))
+		local w1, w2 = span(64, 66)
+		for _, z in { { -34, -20 }, { 0, 21 } } do
+			box(folder, "HotelWall", w1, w2, 0, 3.4, z[1], z[2], C.Stone, M.Plaster, true)
+			brass(box(folder, "HotelBrass", w1 - 0.3, w2 + 0.3, 3.4, 3.8, z[1], z[2], C.Brass, M.Metal))
 		end
-		for _, z in { -34, 2 } do
+		for _, z in { -24, 8 } do
 			K.downlight(folder, side * 50, ROOF, z, 9)
 		end
 		-- plants grow over the edge of the roof
 		row(folder, "Ledge", at(side * 50, TOP + 0.4, 29) * SOUTH, 30, 24)
 		K.lamp(folder, side * 50, 18, -10, 52, 1.2)
+		label(folder, name, V3(27, 4.4, 0.4), at(side * 50, 25.8, 29) * SOUTH, C.Lamp)
+		-- the hotel room beside the tech room: doors to the gallery, to the outside and to the tech room
+		local r1, r2 = span(45, 66)
+		box(folder, "HotelCore", r1, r2, ROOF, TOP, -80, -33.4, C.Walnut, M.Wood, true)
+		K.wall(folder, "x", -35, r1, r2, 0, ROOF, C.Stone, M.Plaster, { { side * 55, 11, 14 } })
+		K.wall(folder, "x", -79, r1, r2, 0, ROOF, C.Stone, M.Plaster)
+		K.wall(folder, "z", side * 65, -78, -36, 0, ROOF, C.Stone, M.Plaster, { { -60, 12, 14 } })
+		local p1, p2 = span(45, 64)
+		box(folder, "HotelPlanks", p1, p2, 0, 0.14, -78, -34, C.Walnut, M.WoodPlanks)
+		box(folder, "HotelLine", side * 55 - 0.7, side * 55 + 0.7, ROOF - 0.3, ROOF, -72, -42, C.Lamp, M.Neon)
 	end
-	brass(box(folder, "HotelBrass", -34, 34, ROOF - 0.5, TOP + 0.5, -46.4, -45.6, C.Brass, M.Metal))
-	-- the room at the back: two doors to the court, one on each side
-	box(folder, "HotelPlanks", -64, 64, 0, 0.14, -78, -46, C.Walnut, M.WoodPlanks)
-	K.wall(folder, "x", -47, -66, 66, 0, ROOF, C.Stone, M.Plaster, { { -24, 14, 16 }, { 24, 14, 16 } })
-	K.wall(folder, "x", -79, -66, 66, 0, ROOF, C.Stone, M.Plaster)
-	for _, side in { -1, 1 } do
-		K.wall(folder, "z", side * 65, -78, -48, 0, ROOF, C.Stone, M.Plaster, { { -63, 12, 14 } })
-	end
-	for _, x in { -40, 0, 40 } do
-		box(folder, "HotelLine", x - 9, x + 9, ROOF - 0.3, ROOF, -64, -62.6, C.Lamp, M.Neon)
-	end
-	K.lamp(folder, 0, 18, -62, 60, 1.4)
-	label(folder, name, V3(27, 4.4, 0.4), at(-50, 25.8, 29) * SOUTH, C.Lamp)
-	label(folder, name, V3(27, 4.4, 0.4), at(50, 25.8, 29) * SOUTH, C.Lamp)
-	K.camera(folder, at(60, 21, -44) * ANG(0, math.pi * 0.8, 0))
-	-- a screen of SGI on both sides of the station
-	for _, side in { -1, 1 } do
-		box(folder, "HotelProp", side * 8 - 5, side * 8 + 5, 6, 13, -46, -45.6, C.Black)
-		box(folder, "HotelScreen", side * 8 - 4.5, side * 8 + 4.5, 6.5, 12.5, -45.6, -45.4, C.Screen, M.Neon)
-	end
+	K.camera(folder, at(60, 21, -32) * ANG(0, math.pi * 0.8, 0))
 end
 
 local PLACES = {}
 
-function PLACES.Spa(folder, K)
-	court(folder, K, "SPA")
+function PLACES.Spa(folder, K, number)
+	court(folder, K, "SPA", number)
 	local box = K.box
 	for _, side in { -1, 1 } do
-		for _, z in { -38, -28, 6, 16 } do
+		for _, z in { -27, 6, 16 } do
 			local x = side * 53
 			box(folder, "HotelProp", x - 6.5, x + 6.5, 0.6, 1.8, z - 2, z + 2, C.Walnut, M.Wood, true)
 			box(folder, "HotelProp", x - 6.2, x + 3, 1.8, 2.3, z - 1.8, z + 1.8, C.Rug, M.Fabric)
 			box(folder, "HotelProp", x + 3, x + 6.4, 1.8, 3.6, z - 1.8, z + 1.8, C.Rug, M.Fabric)
 		end
 	end
-	-- plunge pool with a stone rim, benches and towels
-	K.drum(folder, "HotelProp", 0, -62, 0, 2.4, 24, C.Stone, M.Plaster, true)
-	K.drum(folder, "HotelProp", 0, -62, 2.4, 0.12, 20, WATER, M.Glass)
-	for _, side in { -1, 1 } do
-		box(folder, "HotelProp", side * 35 - 9, side * 35 + 9, 0, 2, -77.4, -73, C.Walnut, M.Wood, true)
-		local shelf = side * 54
-		box(folder, "HotelProp", shelf - 7, shelf + 7, 0, 9, -77.8, -74.6, C.Walnut, M.Wood, true)
-		for i = 0, 1 do
-			box(folder, "HotelProp", shelf - 6, shelf + 6, 2 + i * 3.4, 4 + i * 3.4, -74.6, -74, C.Rug, M.Fabric)
-		end
-		K.pot(folder, side * 19, -73, 13)
+	-- left a plunge pool with a stone rim, right a warm bench and towels
+	K.drum(folder, "HotelProp", -55, -72, 0, 2.4, 11, C.Stone, M.Plaster, true)
+	K.drum(folder, "HotelProp", -55, -72, 2.4, 0.12, 9, WATER, M.Glass)
+	box(folder, "HotelProp", 47, 63, 0, 2, -77.6, -72, C.Walnut, M.Wood, true)
+	box(folder, "HotelProp", 47, 63, 6, 6.4, -77.8, -75, C.Walnut, M.Wood)
+	for i = 0, 2 do
+		box(folder, "HotelProp", 48.6 + i * 5, 52 + i * 5, 6.4, 7.8, -77.4, -75.2, C.Rug, M.Fabric)
 	end
+	K.pot(folder, -48.6, -40.5, 12)
+	K.pot(folder, 48.6, -40.5, 12)
 end
 
-function PLACES.Ballroom(folder, K)
-	court(folder, K, "BALLROOM")
+function PLACES.Ballroom(folder, K, number)
+	court(folder, K, "BALLROOM", number)
 	local box = K.box
 	for _, side in { -1, 1 } do
-		K.dining(folder, side * 50, -33)
+		K.dining(folder, side * 50, -25)
 		K.dining(folder, side * 50, 10)
 	end
-	-- stage with a curtain and a piano
-	box(folder, "HotelProp", -40, 40, 0, 1.6, -78, -66, C.Walnut, M.WoodPlanks, true)
-	brass(box(folder, "HotelBrass", -40, 40, 1.2, 1.7, -66.1, -65.8, C.Brass, M.Metal))
-	for i = -7, 7 do
-		local x, deep = i * 5.4, 0.8 + math.abs(i) % 2 * 0.7
-		box(folder, "HotelProp", x - 2.7, x + 2.7, 1.6, 21, -78, -78 + deep, C.Cloth, M.Fabric)
+	-- left a small stage with a curtain and a piano, right a bar
+	box(folder, "HotelProp", -64, -46, 0, 1.4, -78, -68, C.Walnut, M.WoodPlanks, true)
+	for i = 0, 5 do
+		local x, deep = -62.4 + i * 3, 0.8 + i % 2 * 0.7
+		box(folder, "HotelProp", x - 1.5, x + 1.5, 1.4, 21, -78, -78 + deep, C.Cloth, M.Fabric)
 	end
-	box(folder, "HotelProp", 10, 20, 3.6, 5.4, -76, -69, C.Black, nil, true)
-	box(folder, "HotelProp", 10, 20, 4, 4.6, -69, -67.6, C.Plaster)
-	box(folder, "HotelProp", 13.4, 16.6, 1.6, 3.6, -67, -66.2, C.Leather, M.Fabric)
-	for _, side in { -1, 1 } do
-		K.drum(folder, "HotelProp", side * 52, -74, 0, 4, 1.6, C.Brass, M.Metal, true)
-		K.drum(folder, "HotelProp", side * 52, -74, 4, 0.4, 5, C.Walnut, M.Wood)
+	box(folder, "HotelProp", -60, -51, 3.4, 5.2, -76, -70.4, C.Black, nil, true)
+	box(folder, "HotelProp", -60, -51, 3.8, 4.4, -70.4, -69, C.Plaster)
+	box(folder, "HotelProp", -59.2, -51.8, 1.4, 3.4, -75.2, -73, C.Black)
+	box(folder, "HotelDesk", 48, 62, 0, 4.4, -72, -69, C.Walnut, M.Wood, true)
+	tile(box(folder, "HotelDesk", 47.4, 62.6, 4.4, 5, -72.6, -68.4, C.Black, nil, true), "HotelBlack")
+	for _, y in { 6, 11 } do
+		box(folder, "HotelBrass", 47, 63, y, y + 0.5, -77.8, -75.4, C.Brass, M.Metal)
+		box(folder, "HotelLine", 47, 63, y + 0.6, y + 0.9, -77.9, -77.6, C.Lamp, M.Neon)
 	end
 end
 
-function PLACES.Kitchen(folder, K)
-	court(folder, K, "KITCHEN")
+function PLACES.Kitchen(folder, K, number)
+	court(folder, K, "KITCHEN", number)
 	local box = K.box
-	K.dining(folder, -50, -33)
+	K.dining(folder, -50, -25)
 	K.dining(folder, -50, 10)
 	-- buffet on the other side
-	for _, z in { { -42, -22 }, { 2, 20 } } do
+	for _, z in { { -32, -18 }, { 2, 20 } } do
 		box(folder, "HotelDesk", 48, 55, 0, 3.8, z[1], z[2], C.Walnut, M.Wood, true)
 		tile(box(folder, "HotelDesk", 47.5, 55.5, 3.8, 4.3, z[1] - 0.5, z[2] + 0.5, C.Black, nil, true), "HotelBlack")
 		box(folder, "HotelGlass", 50, 50.3, 4.3, 7, z[1], z[2], C.Glass, nil, false, 0.6)
 	end
-	-- steel counters with hoods, ovens and cold stores along the wall
-	for _, x in { { -52, -36 }, { -12, 12 }, { 36, 52 } } do
-		box(folder, "HotelDesk", x[1], x[2], 0, 4, -66, -60, C.Concrete, M.Metal, true)
-		box(folder, "HotelDesk", x[1] - 0.4, x[2] + 0.4, 4, 4.4, -66.4, -59.6, C.StoneDark, M.Metal, true)
-		box(folder, "HotelProp", x[1], x[2], 14, 17, -67, -59, C.StoneDark, M.Metal)
-	end
-	for i = -4, 4 do
-		local x = i * 12
-		local cold = i % 2 == 0
-		box(folder, "HotelProp", x - 5, x + 5, 0, if cold then 12 else 6, -77.8, -73.4, C.Concrete, M.Metal, true)
-		if cold then
-			box(folder, "HotelBrass", x + 3.4, x + 4, 4, 8, -73.4, -73, C.Brass, M.Metal)
-		else
-			box(folder, "HotelLine", x - 3.4, x + 3.4, 2, 4.4, -73.4, -73.2, C.Lamp, M.Neon)
-		end
+	-- left ovens under a hood, right cold stores
+	box(folder, "HotelDesk", -63, -47, 0, 4, -77.8, -72.4, C.Concrete, M.Metal, true)
+	box(folder, "HotelDesk", -63.4, -46.6, 4, 4.4, -77.8, -72, C.StoneDark, M.Metal, true)
+	box(folder, "HotelProp", -63, -47, 13, 16, -77.8, -72, C.StoneDark, M.Metal)
+	for i = 0, 2 do
+		box(folder, "HotelLine", -61.6 + i * 5, -58.4 + i * 5, 1, 3, -72.4, -72.2, C.Lamp, M.Neon)
+		box(folder, "HotelProp", 47 + i * 5.4, 52 + i * 5.4, 0, 12, -77.8, -73, C.Concrete, M.Metal, true)
+		box(folder, "HotelBrass", 51 + i * 5.4, 51.5 + i * 5.4, 4, 8, -73, -72.6, C.Brass, M.Metal)
 	end
 end
 
@@ -279,7 +279,31 @@ for index = 1, 3 do
 	AREAS["Station" .. index] = function(folder, base, number)
 		local s = STATIONS[index]
 		local K = HotelKit.at(base * CF(s[1], 0, s[2]) * ANG(0, math.rad(s[3]), 0), 1)
-		PLACES[ORDER[number][index]](folder, K)
+		PLACES[ORDER[number][index]](folder, K, index)
+	end
+end
+
+-- The lift walls at both ends: the working lift in the middle, one that never opens beside it, plants in between. On the
+-- other side the fuse panel (lift up) or the heal station (arrival), both from BuildMap.
+function AREAS.Lifts(folder, base)
+	for _, side in { -1, 1 } do
+		local frame = base * CF(side * LiftKit.WALL, 0, 0) * ANG(0, side * math.pi / 2, 0)
+		local K = HotelKit.at(frame, 1)
+		LiftKit.wall(folder, frame, -36, 36, 53.6)
+		LiftKit.front(folder, frame, LiftKit.WIDE, { Goal = side == 1 })
+		LiftKit.cabin(folder, frame)
+		LiftKit.front(folder, K.at(-27, 0, 0), 12, { Closed = "CLOSED" })
+		for _, x in { -13.2, 16.4 } do
+			LiftKit.pot(folder, K.at(x, 0, -3.4), put)
+		end
+		K.box(folder, "HotelPanel", 19.6, 34.4, 0, 16, -0.4, 0, C.Black, M.Metal)
+		local text = if side == 1 then "LIFT POWER" else "FIRST AID"
+		label(folder, text, V3(13, 2.6, 0.2), K.at(27, 13.6, -0.5), if side == 1 then C.Goal else C.Lamp)
+		K.box(folder, "HotelLine", -32, 32, 25.4, 25.9, -0.9, 0, C.Lamp, M.Neon)
+		K.box(folder, "LeafWall", -32, 32, 27.4, 50, -1, 0, LEAF, M.LeafyGrass)
+		for _, x in { -15, 15 } do
+			put(folder, "Garland", K.at(x, 47, -1.6), V3(1.5, 1, 1.5))
+		end
 	end
 end
 

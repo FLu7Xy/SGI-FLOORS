@@ -11,9 +11,9 @@ export type Place = {
 local STATION = Color3.fromRGB(255, 215, 70)
 
 local places: { Place } = {
-	{ Marker = "Station1", Icon = "1", Name = "STATION 1", Color = STATION },
-	{ Marker = "Station2", Icon = "2", Name = "STATION 2", Color = STATION },
-	{ Marker = "Station3", Icon = "3", Name = "STATION 3", Color = STATION },
+	{ Marker = "Station1", Icon = "1", Name = "TECH ROOM 1", Color = STATION },
+	{ Marker = "Station2", Icon = "2", Name = "TECH ROOM 2", Color = STATION },
+	{ Marker = "Station3", Icon = "3", Name = "TECH ROOM 3", Color = STATION },
 	{ Marker = "DepartZone", Icon = "L", Name = "LIFT UP", Color = Color3.fromRGB(70, 210, 195) },
 	{ Marker = "MedStation", Icon = "+", Name = "HEAL", Color = Color3.fromRGB(110, 235, 140) },
 	{ Marker = "KioskBaton", Icon = "W", Name = "WEAPONS", Color = Color3.fromRGB(150, 220, 255) },

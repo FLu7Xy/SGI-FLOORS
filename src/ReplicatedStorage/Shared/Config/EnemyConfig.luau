@@ -64,7 +64,10 @@ local enemies: { [string]: Enemy } = {
 return table.freeze({
 	Enemies = enemies,
 	MaxAlive = 12, -- on the map at the same time
-	SpawnGroupSeconds = 6, -- a wave arrives in groups this far apart
+	SpawnGroupSeconds = 4, -- a wave arrives in groups this far apart
+	WaveEverySeconds = 10, -- while a fuse machine fills, a new wave starts this often (points: RunConfig.WaveBudgets)
+	-- Few robots on the way from one tech room to the next one
+	Trickle = table.freeze({ EverySeconds = 9, Points = 2, MaxAlive = 3, MorePerPlayer = 1 }),
 	-- Which robots can appear on which floor, with their weight.
 	FloorMix = {
 		{ Trimmer = 1 },

@@ -11,6 +11,7 @@
 
 local Tools = game:GetService("ServerStorage").Tools
 local HotelKit = require(Tools.HotelKit:Clone())
+local LiftKit = require(Tools.LiftKit:Clone())
 local sign = require(Tools.BuildMap:Clone()).sign
 local SCALE = 0.85
 local K = HotelKit.at(CFrame.identity, SCALE)
@@ -374,24 +375,31 @@ function AREAS.Equipment(folder)
 	lamp(folder, -260, 24, 622, 50, 1, C.Screen)
 end
 
--- The strongest shape of the lobby: a stone core up to the ceiling with five lift doors. Only the middle one works.
+-- The strongest shape of the lobby: a stone core up to the ceiling with five steel lift doors. Only the middle one works,
+-- SGI has locked the others. The lift itself is LiftKit, so it looks the same on every floor.
 function AREAS.LiftHall(folder)
-	local front = -626
-	box(folder, "HotelCore", -640, front, 20, TOP - 0.3, -140, 140, C.StoneDark, M.Plaster, true)
-	for _, p in { { -140, -114 }, { -94, -62 }, { -42, -10 }, { 10, 42 }, { 62, 94 }, { 114, 140 } } do
-		box(folder, "HotelCore", -640, front, 0, 20, p[1], p[2], C.StoneDark, M.Plaster, true)
+	local front = -LiftKit.WALL / SCALE
+	local lifts = CF(-LiftKit.WALL, 0, 0) * EAST
+	LiftKit.wall(folder, lifts, -119, 119, TOP - 0.3)
+	for _, z in { -118, 118 } do
+		part(
+			folder,
+			"HotelCore",
+			V3(2, TOP - 0.3, 22),
+			lifts * CF(z, (TOP - 0.3) / 2, 13),
+			LiftKit.C.Wall,
+			M.Plaster,
+			true
+		)
 	end
-	for _, z in { -104, -52, 52, 104 } do
-		box(folder, "HotelProp", -638, -636, 0, 20, z - 10, z + 10, C.Brass:Lerp(C.Black, 0.55), M.Metal, true).Reflectance =
-			0.1
-		box(folder, "HotelProp", -636, -635.8, 0, 20, z - 0.2, z + 0.2, C.Black)
-		box(folder, "HotelEye", front, front + 0.4, 21.4, 22, z - 8, z + 8, C.Red, M.Neon)
+	LiftKit.front(folder, lifts, LiftKit.WIDE, { Goal = true })
+	LiftKit.cabin(folder, lifts)
+	for _, x in { -84, -42, 42, 84 } do
+		LiftKit.front(folder, lifts * CF(x, 0, 0), 14, { Closed = "LOCKED" })
 	end
-	-- yellow frame: this is the way
-	for _, side in { -1, 1 } do
-		box(folder, "HotelGoal", front, front + 0.6, 0, 21, side * 10.6 - 0.6, side * 10.6 + 0.6, C.Goal, M.Neon)
+	for _, x in { -62, -21.5, 23, 64, -106, 106 } do
+		LiftKit.pot(folder, lifts * CF(x, 0, -3.4), put)
 	end
-	box(folder, "HotelGoal", front, front + 0.6, 21, 22.2, -11.2, 11.2, C.Goal, M.Neon)
 	-- roof of the hall on stone pillars
 	box(folder, "HotelCore", front, -460, LOW, LOW + 6, -180, 180, C.Walnut, M.Wood, true)
 	brass(box(folder, "HotelBrass", -460.6, -459.4, LOW - 0.4, LOW + 6.4, -180.4, 180.4, C.Brass, M.Metal))

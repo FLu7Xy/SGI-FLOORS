@@ -1,7 +1,7 @@
 --!strict
 -- Test shortcuts, Studio only. In a playtest switch the command bar to SERVER and run for example:
 --   game.ServerStorage.Dev:Invoke("solve")
--- Commands: solve | skip | fuses | boss | floor <n> | god | heal | scrap | reset | help
+-- Commands: solve | start | skip | fuses | boss | floor <n> | god | heal | scrap | reset | help
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -23,8 +23,14 @@ local commands: { [string]: { Help: string, Run: (any) -> () } } = {
 			PuzzleService.solveNow()
 		end,
 	},
+	start = {
+		Help = "switch on the fuse machine that has power",
+		Run = function()
+			RunDirector.devStartMachine()
+		end,
+	},
 	skip = {
-		Help = "end the charging or lift timer now",
+		Help = "end the filling or lift timer now",
 		Run = function()
 			RunDirector.devSkipTimer()
 		end,

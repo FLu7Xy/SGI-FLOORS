@@ -545,7 +545,7 @@ local function wall(folder, at, side, number, r)
 	for _, z in { -196, 128 } do
 		put(folder, "SolarRack", at(side * (OUT - 12), TERRACE, z) * face, 1.4)
 	end
-	-- the lift on this side: a timber gate, the shaft above it is a vertical garden
+	-- the lift on this side (LiftKit, built by BuildRooms), a vertical garden above it
 	local door = at(side * OUT, 0, 0) * face
 	-- wood and a marble foot on the wall behind the rooms, not in the doorway
 	for _, half in { -1, 1 } do
@@ -554,15 +554,8 @@ local function wall(folder, at, side, number, r)
 		tile(part(folder, "WallFoot", V3(OUT - 11, 8, 1), middle * CF(0, 4, -1.1), C.Black), "HotelBlack")
 		part(folder, "GoldLine", V3(OUT - 11, 0.8, 0.5), middle * CF(0, 8.4, -1.3), C.Gold).Reflectance = 0.2
 	end
-	for _, x in { -10, 10 } do
-		part(folder, "Gate", V3(3, 20, 3.4), door * CF(x, 10, -1.7), C.Timber, M.Wood)
-	end
-	part(folder, "Gate", V3(28, 3.4, 5), door * CF(0, 21, -2.5), C.Dark, M.Wood)
-	part(folder, "DeckLight", V3(22, 0.5, 0.6), door * CF(0, 19, -3.6), C.Lamp, M.Neon)
-	part(folder, "LeafWall", V3(64, 23, 1.4), door * CF(0, 35.5, -0.7), C.Leaf, M.LeafyGrass)
 	part(folder, "LeafWall", V3(64, TOP - 60, 1.4), door * CF(0, (TOP + 60) / 2, -0.7), C.Leaf, M.LeafyGrass)
 	for _, x in { -15, 15 } do
-		put(folder, "Garland", door * CF(x, 45, -1.6), V3(1.5, 1, 1.5))
 		put(folder, "Garland", door * CF(x, TOP - 6, -1.6), V3(1.5, 2, 1.5))
 	end
 end
@@ -850,10 +843,6 @@ end
 
 -- No blue orbs near a station: there the yellow light has to be the brightest thing.
 local ORBS = {
-	{ -506, -27, 1 },
-	{ -506, 27, 1 },
-	{ 516, -27, 1 },
-	{ 516, 27, 1 },
 	{ -262, -262, 1.5 },
 	{ 262, -262, 1.5 },
 	{ -262, 262, 1.5 },
@@ -1018,13 +1007,13 @@ local function streets(folder, at, number)
 	paths(folder, at(0, 0, 0), look, {
 		{ Side = 0, To = 452, Round = 33, Lit = true }, -- station 2
 		{ Side = 1.5, To = 168.6, Round = 33, Lit = true }, -- station 1
-		{ Side = 2, To = 540, Lit = true }, -- the lift players arrive with
+		{ Side = 2, To = 520, Lit = true }, -- the lift players arrive with
 		{ Side = 6, To = ARENA[1], Round = ARENA[3], Lit = true },
 		{ Side = 6.5, To = 168.6, Round = 33, Lit = true }, -- station 3
 	}, function()
 		return true
 	end)
-	path(folder, at(ARENA[1], 0, 0).Position, at(540, 0, 0).Position, look, true, ARENA[3], nil)
+	path(folder, at(ARENA[1], 0, 0).Position, at(520, 0, 0).Position, look, true, ARENA[3], nil)
 	-- lamps on the outer side, always in the middle between two plates
 	for _, side in { 0, 1, 2, 3, 5, 7 } do
 		for _, x in { -64, 64 } do
@@ -1037,13 +1026,13 @@ local function streets(folder, at, number)
 		local frame = at(s[1], 0, s[2]) * ANG(0, math.rad(s[3]), 0)
 		place(folder, frame, 66, 46)
 		halo(folder, frame, 30, C.Vein, 4)
-		-- the solar flower and the yellow light over the charger can be seen from anywhere on the floor
-		put(folder, "SolarFlower", frame * CF(0, 0, -33) * BACK)
-		block(folder, frame * CF(0, 0, -33), 8, 76, 8)
+		-- on the roof of the tech room (33 high, see TechRoom): the solar flower that feeds the fuse machine, and a
+		-- yellow light over it. Both can be seen from anywhere on the floor
+		put(folder, "SolarFlower", frame * CF(0, 33, -50) * BACK, 0.8)
 		if kit then
-			local holder = host(folder, "Beacon", V3(1, 1, 1), frame * CF(0, 12, -19))
+			local holder = host(folder, "Beacon", V3(1, 1, 1), frame * CF(0, 34, -70))
 			local up = CFrame.fromMatrix(Vector3.zero, V3(0, 1, 0), V3(1, 0, 0))
-			ribbon(holder, holder.CFrame * up, frame * CF(0, TOP - 1, -19) * up, PICTURE.Shaft, {
+			ribbon(holder, holder.CFrame * up, frame * CF(0, TOP - 1, -70) * up, PICTURE.Shaft, {
 				FaceCamera = true,
 				Width0 = 9,
 				Width1 = 15,

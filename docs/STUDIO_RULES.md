@@ -23,13 +23,20 @@
 - ReplicatedStorage.SGIAnims holds the animation clips. Never edit them by hand: BuildAnims.all() writes them again.
 - Every floor folder has the attributes Floor and SurfaceY and a Markers folder (names: see MapService).
 - The look can change freely. Do not rename or delete markers. Doors and gates are the parts in Markers.
-- Doors slide up by their own height, so they need space in the wall above them.
+- Lift doors: the marker (DepartDoor, ArrivalDoor) is invisible. Its children with the attribute Slide are the steel leaves, the child
+  Display is the small screen (MapService.setDoor, setDisplay). A door without such children slides up by its own height.
+- LiftKit builds every lift: lift walls stand at 520, the cabins behind them lie inside the outer wall (544). Nothing may stick out.
+- Fuse machines: TechRoom marks what moves with the attribute Role (list at the top of TechRoom.luau). MachineService writes State,
+  FillStart and FillEnd on the Charger marker, MachineController draws it. Do not rename the folders Station1..3 in Hall.Inside.
+- After a change in LiftKit build BuildMap, BuildLobby and BuildRooms again, after a change in TechRoom only the Station areas.
 - The look comes from ServerStorage.Models. BuildMap, BuildHall and BuildExterior copy from it, so never delete that folder.
 - The tiles are MaterialVariants (HotelWhite, HotelBlack) in MaterialService. Do not rename them: a part finds its tile by that name.
 - The blue haze is the fog of Lighting. An Atmosphere in Lighting switches fog off, so do not add one. The old one is ServerStorage._OldAtmosphere.
 - SILL and LINTEL (height of the glass) stand in BuildMap and in BuildHall. Change both.
 - The size of a floor stands in more than one builder: OUT, IN and CUT in BuildMap, BuildHall and BuildLobby, OUT and STATIONS also in BuildRooms,
   HOLE in BuildExterior, and the walking points ROUTE in tools/tests/run.luau. Change them together.
+- Judge light only with the Studio camera really standing in the room (set CurrentCamera, wait 2 seconds, then take the picture).
+  A picture from a given camera position shows far rooms without their lamps. SOFT in HotelKit makes all room lamps weaker.
 - HotelKit holds the building pieces and furniture of BuildLobby and BuildRooms. A change there needs both built again.
 - Two blocks must not share a face in the same plane, or they flicker.
 - BuildMap.floor(n) replaces the whole floor n, also changes made by hand. After floor(0) run BuildLobby, after floor(1) to (3) run BuildHall, then BuildRooms.

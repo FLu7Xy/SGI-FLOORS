@@ -7,7 +7,7 @@ GAME_DESIGN.md holds the rules, this file holds how the building looks and how t
 | Step | State |
 | --- | --- |
 | 1. Lobby, grey box | Built 2026-12-25 (tools/studio/BuildLobby.luau) |
-| 2. Floors 1 to 3, rooms as a grey box | Built 2026-12-25 (tools/studio/BuildRooms.luau). Waits for Fluxy's yes |
+| 2. Floors 1 to 3, rooms as a grey box | Built 2026-12-25 (tools/studio/BuildRooms.luau). Same day: lifts inside the building (LiftKit) and 3 tech rooms per floor (TechRoom) after Fluxy's pictures. Waits for his yes |
 | 3. Each floor different, after its boss | Not started |
 | 4. Finish of lobby and floors: furniture models, screens, light per area, one wrong detail per area | Not started |
 | 5. Outside | Not started |
@@ -18,7 +18,9 @@ Changed on 2026-12-25 after Fluxy looked at the lobby: everything inside is 15% 
 | Place | Where on floors 1 to 3 | Ways out |
 | --- | --- | --- |
 | Guest wings | Both lift sides, two storeys, 28 room fronts on the ground. Two connected rooms per side can be entered | 2 |
-| Spa, ballroom, kitchen | One around each station, another order on every floor. Roof on three sides, a room behind it | Court 4, room 4 |
+| Spa, ballroom, kitchen | One around each station, another order on every floor. Roof on both sides, a side room left and right of the tech room | Court 4, side rooms 2 |
+| Tech room | Behind every court, with the fuse machine | 3 |
+| Lift hall | Both ends of every floor: dark wall, one working lift, one closed one, the fuse panel "LIFT POWER" | Open |
 | Staff corridor | Between stations 1 and 2: servers, laundry, pipes. Short but narrow | 3 |
 | Library | Between stations 2 and 3: a roof on columns, open to the hall | Open |
 
@@ -26,7 +28,8 @@ Changed on 2026-12-25 after Fluxy looked at the lobby: everything inside is 15% 
 1. Walls are allowed inside floors. Locked gates are not. Every fight room has two ways out.
 2. First visit starts at the lobby entrance. Every later visit starts near the lift.
 3. Players can walk on the lobby balcony. On the section floors balconies stay scenery for now.
-4. Build order: lobby grey box, rooms on floors 1 to 3 as a grey box, finish, outside. (Changed by Fluxy on 2026-12-25)
+4. Lifts stand inside the building. Three tech rooms per floor with a fuse machine each, players start the machine themselves.
+5. Build order: lobby grey box, rooms on floors 1 to 3 as a grey box, finish, outside. (Changed by Fluxy on 2026-12-25)
 
 ## The building idea
 SGI is a five-star resort hotel run by a tech company. Guests see stone, wood, brass and warm light. Behind the walls are
@@ -59,12 +62,12 @@ We copy building ideas, never rooms, names or art.
 | --- | --- | --- | --- |
 | Hotel building kit | Walls, columns, grid ceiling, door frames, balcony edge, stairs, on a 16-stud grid | environment-artist, archviz | Grey box |
 | Hotel materials | Pale stone, walnut, brass, smoked glass. Built-in materials first, 3 new textures at most | materials, texture-workflow | Built-in ones in use |
-| Lift hall | Stone core, 1 working lift door, 4 closed ones, floor display | hard-surface | Grey box |
+| Lift hall | Dark wall, 1 working lift, 4 closed ones, steel doors, floor display, wood cabin | hard-surface | Built (blocks) |
 | Lobby furniture | Reception desk, sofas, bar, luggage carts, turnstiles, information screens | prop-artist | Blocks only |
 | SGI tech set | Cameras, wall screens, cable trays, server racks, the red eye | hard-surface | Blocks only |
-| Lighting per area | Warm lobby, dim staff wing, bright lift hall | lighting, roblox-world-building | Started |
+| Lighting per area | Warm lobby, dim staff wing, bright lift hall | lighting, roblox-world-building | Room lamps made weaker, pale walls were pure white |
 | Section floor kit | Guest room fronts, spa, ballroom, kitchen, service corridor, library | environment-artist, prop-artist | Grey box |
-| Stations | Bigger charger, yellow light beam, clear ground around it | hard-surface, vfx-fx | Beam and ground done, charger open |
+| Tech rooms | Battery machine with liquid energy, yellow light beam on the roof, red alarm light | hard-surface, vfx-fx | Built (blocks), sound open |
 | Flood marks | Waterline on walls, puddles, floating furniture, lit exit posts | set-dressing, materials | New |
 | Outside | Entrance canopy, drop-off loop, clear base and tower | environment-artist, vehicle-artist | Rework |
 | Performance | Box collision, fewer vines, loading per floor | roblox-performance, asset-optimization | Lobby and floors measured |

@@ -47,6 +47,11 @@ return table.freeze({
 		HotelProp = 420,
 		HotelScreen = 420,
 		HotelPot = 480,
+		TechProp = 420,
+		TechStripe = 260,
+		TechSteel = 420,
+		LiftJoint = 380,
+		LiftWood = 380,
 		-- seen from far away
 		OrbShell = 540,
 		GiantFlower = 620,

@@ -26,7 +26,7 @@ local segment: WaterMath.Segment = {
 }
 local minCorner = Vector3.zero -- footprint and pool bottom, on the 4-stud grid
 local maxCorner = Vector3.zero
-local cabinX = 0 -- the lift cabins stick out of the building: up to this X, only this far from Z = 0
+local cabinX = 0 -- where lift cabins stick out of the building: up to this X, only this far from Z = 0
 local cabinZ = 0
 
 -- The footprint is split up: region 1 is the open middle that everybody sees, the others lie under the floors around
@@ -254,9 +254,11 @@ function WaterService.start(map: Instance)
 		{ X1 = -x, Z1 = inner, X2 = x, Z2 = z },
 		{ X1 = -x, Z1 = -inner, X2 = -inner, Z2 = inner },
 		{ X1 = inner, Z1 = -inner, X2 = x, Z2 = inner },
-		{ X1 = -cabinX, Z1 = -cabinZ, X2 = -x, Z2 = cabinZ },
-		{ X1 = x, Z1 = -cabinZ, X2 = cabinX, Z2 = cabinZ },
 	}
+	if cabinX > x then
+		table.insert(regions, { X1 = -cabinX, Z1 = -cabinZ, X2 = -x, Z2 = cabinZ })
+		table.insert(regions, { X1 = x, Z1 = -cabinZ, X2 = cabinX, Z2 = cabinZ })
+	end
 	WaterService.reset()
 end
 

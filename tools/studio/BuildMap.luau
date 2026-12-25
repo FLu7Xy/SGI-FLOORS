@@ -11,6 +11,8 @@
 --      stations on three arms far out: north-west, north, north-east (Fluxy's drawing). Same places in BuildHall
 --      south = waterfalls and treehouses (see BuildHall) and the stairs to the next floor along the window
 
+local LiftKit = require(game:GetService("ServerStorage").Tools.LiftKit:Clone())
+
 local Build = {}
 
 local H = 192 -- floor to floor. BuildHall fills it with the colony: rooms, gardens, columns, ceiling
@@ -19,8 +21,6 @@ local OUT = 544 -- outer wall. 640 until 2026-12-25, Fluxy wanted the inside a l
 local IN = 256 -- edge of the hole in the middle
 local CUT = 150 -- the corners of the hole are cut off: a regular octagon
 local WALL = 4
-local CABIN = 20 -- depth of a lift cabin
-local CABIN_WIDTH = 22
 local POOL = -40
 local LAST = 3
 local SILL, LINTEL = 44, 152 -- the outer walls are solid below and above, glass between these heights. Same in BuildHall
@@ -33,8 +33,7 @@ local C = {
 	Timber = Color3.fromRGB(178, 118, 70),
 	Glass = Color3.fromRGB(170, 215, 235),
 	Gate = Color3.fromRGB(225, 130, 60),
-	Lift = Color3.fromRGB(70, 156, 150),
-	Charger = Color3.fromRGB(250, 205, 70),
+	Lift = Color3.fromRGB(70, 156, 150), -- start pad
 	Med = Color3.fromRGB(230, 90, 90),
 	Pool = Color3.fromRGB(96, 170, 176),
 }
@@ -196,35 +195,6 @@ local function railing(folder, y)
 	end
 end
 
--- Wall along X at z = 0 of `frame`, from x1 to x2, with an optional door gap.
-local function wall(folder, frame, x1, x2, height, color, gap, name)
-	local pieces = { { x1, x2 } }
-	if gap then
-		pieces = { { x1, gap[1] }, { gap[2], x2 } }
-		local top = height - gap[3]
-		if top > 0 then
-			part(
-				folder,
-				name,
-				Vector3.new(gap[2] - gap[1], top, WALL),
-				frame * CFrame.new((gap[1] + gap[2]) / 2, gap[3] + top / 2, 0),
-				color
-			)
-		end
-	end
-	for _, p in pieces do
-		if p[2] - p[1] > 0.1 then
-			part(
-				folder,
-				name,
-				Vector3.new(p[2] - p[1], height, WALL),
-				frame * CFrame.new((p[1] + p[2]) / 2, height / 2, 0),
-				color
-			)
-		end
-	end
-end
-
 local function marker(markers, name, size, cframe)
 	return part(markers, name, size, cframe, Color3.new(1, 0, 1), {
 		Transparency = 1,
@@ -257,29 +227,15 @@ local function sign(folder, text, size, cframe, color)
 	return board
 end
 
--- A lift cabin outside the building. `frame` sits on the outer wall line, looking (-Z) into the building.
-local function cabin(folder, markers, frame, zoneName, doorName)
-	local back = CABIN / 2 + WALL / 2
-	local size = Vector3.new(CABIN_WIDTH, 1, CABIN)
-	part(folder, "CabinFloor", size, frame * CFrame.new(0, -0.5, back), C.Lift)
-	part(folder, "CabinRoof", size + Vector3.new(2, 0, 1), frame * CFrame.new(0, 18.5, back + 0.5), C.Dark)
-	local rear = frame * CFrame.new(0, 9, back + CABIN / 2 + 0.5)
-	part(folder, "CabinBack", Vector3.new(CABIN_WIDTH, 18, 1), rear, C.Glass, { Transparency = 0.6 })
-	for _, side in { -1, 1 } do
-		local flank = frame * CFrame.new(side * (CABIN_WIDTH / 2 + 0.5), 9, back + 0.5)
-		part(folder, "CabinSide", Vector3.new(1, 18, CABIN + 1), flank, C.Lift)
-	end
-	local lampAt = frame * CFrame.new(0, 17.8, back)
-	local lamp = part(folder, "CabinLamp", Vector3.new(8, 0.3, 8), lampAt, Color3.fromRGB(255, 246, 225), {
-		Material = Enum.Material.Neon,
-	})
-	local glow = Instance.new("PointLight")
-	glow.Range = 24
-	glow.Brightness = 0.8
-	glow.Parent = lamp
-	marker(markers, zoneName, Vector3.new(CABIN_WIDTH - 1, 17, CABIN - 1), frame * CFrame.new(0, 8.5, back))
-	-- Thinner than the wall, so the surfaces never share a plane.
-	part(markers, doorName, Vector3.new(16, 16, 1), frame * CFrame.new(0, 8, 0), C.Gate, { Transparency = 0.15 })
+-- Doors and zone of a lift. `frame` = middle of the doors on the front of the lift wall, looking (-Z) into the building.
+-- Cabin, steel front and wall come from LiftKit (BuildRooms, BuildLobby).
+local function lift(markers, frame, zoneName, doorName)
+	local cabin = LiftKit.CABIN
+	local size = Vector3.new(cabin.Wide - 1, 17, cabin.To - cabin.From)
+	marker(markers, zoneName, size, frame * CFrame.new(0, 8.5, (cabin.From + cabin.To) / 2))
+	-- the door that stops players is invisible, the steel leaves in front of it slide away
+	local door = Vector3.new(LiftKit.WIDE, LiftKit.HIGH, 1)
+	LiftKit.doors(part(markers, doorName, door, frame * CFrame.new(0, LiftKit.HIGH / 2, 2.4), C.Gate), frame)
 end
 
 local function gate(markers, name, frame, width, height)
@@ -339,7 +295,8 @@ local function stairRoom(folder, markers, at)
 end
 
 -- `front` = half the width of a glass front in the north wall (local plan): the entrance of the hotel.
-local function outerWalls(folder, turn, y, openings, front)
+-- `lifts` = sides with a lift behind them: solid up to the ceiling there, no window behind the lift.
+local function outerWalls(folder, turn, y, lifts, front)
 	-- sides: 0 = north, 1 = west, 2 = south, 3 = east (local plan)
 	for side = 0, 3 do
 		local frame = turn
@@ -348,11 +305,11 @@ local function outerWalls(folder, turn, y, openings, front)
 			* CFrame.new(0, 0, -OUT - WALL / 2)
 		local height = H - SLAB
 		local long = OUT + (if side % 2 == 0 then WALL else 0)
-		-- Solid below and above, one big band of glass in the middle. All solid around a lift door.
+		-- Solid below and above, one big band of glass in the middle.
 		local windows = { { -long, long } }
-		if openings[side] then
+		if lifts[side] then
 			windows = { { -long, -32 }, { 32, long } }
-			wall(folder, frame, -32, 32, height, C.Wall, { -8, 8, 16 }, "OuterWall")
+			part(folder, "OuterWall", Vector3.new(64, height, WALL), frame * CFrame.new(0, height / 2, 0), C.Wall)
 		end
 		for _, w in windows do
 			local wide = w[2] - w[1]
@@ -405,7 +362,7 @@ function Build.shell()
 	map:SetAttribute("WaterMax", Vector3.new(OUT, (LAST + 1) * H, OUT))
 	-- The open middle always has real water. From far away its edge pulls back, so it reaches 52 studs under the floor.
 	map:SetAttribute("WaterInner", IN + 52)
-	map:SetAttribute("WaterCabins", Vector2.new(OUT + WALL + CABIN, CABIN_WIDTH / 2))
+	map:SetAttribute("WaterCabins", Vector2.new(OUT, LiftKit.CABIN.Wide / 2)) -- cabins stand inside the outer wall
 	-- Shape of the pool for the minimap: half its width, and how much of the corners is cut off.
 	map:SetAttribute("HoleHalf", IN)
 	map:SetAttribute("HoleCut", CUT)
@@ -493,10 +450,10 @@ function Build.floor(number)
 		end
 	end
 
-	-- Cabins: the frame looks into the building.
-	cabin(folder, markers, at(OUT + WALL / 2, 0) * CFrame.Angles(0, math.pi / 2, 0), "DepartZone", "DepartDoor")
+	-- Lifts: the frame looks into the building.
+	lift(markers, at(LiftKit.WALL, 0) * CFrame.Angles(0, math.pi / 2, 0), "DepartZone", "DepartDoor")
 	if not ground then
-		cabin(folder, markers, at(-OUT - WALL / 2, 0) * CFrame.Angles(0, -math.pi / 2, 0), "ArrivalZone", "ArrivalDoor")
+		lift(markers, at(-LiftKit.WALL, 0) * CFrame.Angles(0, -math.pi / 2, 0), "ArrivalZone", "ArrivalDoor")
 	end
 
 	if number < LAST then
@@ -571,37 +528,26 @@ function Build.floor(number)
 		-- x, z and turn of each station. The turn points its back away from the pool, straight along its path.
 		for index, spot in { { -427, -247, 45 }, { 0, -452, 0 }, { 427, -247, -45 } } do
 			local station = at(spot[1], spot[2]) * CFrame.Angles(0, math.rad(spot[3]), 0)
-			marker(markers, "Station" .. index, Vector3.new(4, 1, 4), station)
-			local charger = station * CFrame.new(0, 0, -19)
+			-- the puzzle stands in the tech room behind the court, the machine at its back wall (sizes: TechRoom)
+			marker(markers, "Station" .. index, Vector3.new(4, 1, 4), station * CFrame.new(0, 0, -50))
+			marker(markers, "Charger" .. index, Vector3.new(2, 2, 2), station * CFrame.new(0, 3.9, -65.2))
 			-- robots arrive in a half circle between the station and the pool
 			for number2, away in { { -80, 30 }, { 80, 30 }, { -68, 76 }, { 68, 76 }, { 0, 106 } } do
 				local spawnAt = station * CFrame.new(away[1], 0, away[2])
 				local name = "EnemySpawn" .. (index - 1) * 5 + number2
 				marker(markers, name, Vector3.new(3, 1, 3), spawnAt):SetAttribute("Area", index)
 			end
-			local see = { Transparency = HIDDEN }
-			part(folder, "ChargerBase", Vector3.new(7, 2.2, 5), charger * CFrame.new(0, 1.1, 0), C.Dark, see)
-			part(folder, "ChargerFrame", Vector3.new(7, 9, 1), charger * CFrame.new(0, 4.5, -2.4), C.Dark, see)
-			put(folder, "Charger", charger * CFrame.Angles(0, math.pi, 0))
-			marker(markers, "Charger" .. index, Vector3.new(2, 2, 2), charger * CFrame.new(0, 3.4, 0))
-			sign(
-				folder,
-				"STATION " .. index,
-				Vector3.new(20, 5.4, 0.4),
-				charger * CFrame.new(0, 14.6, -3) * CFrame.Angles(0, math.pi, 0),
-				C.Charger
-			)
 		end
 
 		-- Lift panel beside the east door, boss in front of it
-		local panel = at(540.6, -18)
+		local panel = at(LiftKit.WALL - 1.6, -27)
 		part(folder, "PanelBase", Vector3.new(2, 6, 6), panel * CFrame.new(0, 3, 0), C.Dark, { Transparency = HIDDEN })
 		put(folder, "LiftPanel", panel * CFrame.Angles(0, math.pi / 2, 0))
 		marker(markers, "LiftPanel", Vector3.new(2, 2, 2), panel * CFrame.new(-2, 3, 0))
 		marker(markers, "BossSpawn", Vector3.new(6, 1, 6), at(400, 44))
 
 		-- Heal station at the start of the floor
-		local med = at(-540.4, 22)
+		local med = at(-LiftKit.WALL + 1.6, 27)
 		part(folder, "MedBase", Vector3.new(2.4, 6, 5), med * CFrame.new(0, 3, 0), C.Wall, { Transparency = HIDDEN })
 		put(folder, "MedStation", med * CFrame.Angles(0, -math.pi / 2, 0))
 		part(

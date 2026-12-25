@@ -11,6 +11,7 @@ for _, name in
 		"FxController",
 		"WaterController",
 		"FloorController",
+		"MachineController",
 		"RobotController",
 		"MoveController",
 		"WeaponController",

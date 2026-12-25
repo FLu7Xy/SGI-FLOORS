@@ -149,15 +149,42 @@ local function readSolid(entry)
 	entry.On = entry.Part.CanCollide
 	local reach = math.abs(entry.X.Y) * entry.H.X + math.abs(entry.Y.Y) * entry.H.Y + math.abs(entry.Z.Y) * entry.H.Z
 	entry.Low, entry.High = entry.C.Y - reach, entry.C.Y + reach
+	local wide = math.abs(entry.X.X) * entry.H.X + math.abs(entry.Y.X) * entry.H.Y + math.abs(entry.Z.X) * entry.H.Z
+	local deep = math.abs(entry.X.Z) * entry.H.X + math.abs(entry.Y.Z) * entry.H.Y + math.abs(entry.Z.Z) * entry.H.Z
+	entry.Left, entry.Right = entry.C.X - wide, entry.C.X + wide
+	entry.Back, entry.Front = entry.C.Z - deep, entry.C.Z + deep
+end
+
+-- The same list again by height, so a ray only looks at its own floor.
+local BAND = 96
+local bands = {}
+local function fillBands()
+	for _, entry in solids do
+		for band = entry.Low // BAND, entry.High // BAND do
+			bands[band] = bands[band] or {}
+			table.insert(bands[band], entry)
+		end
+	end
 end
 
 local rays = 0
 local function raycast(_, origin, direction, _params)
 	rays += 1
 	local low, high = math.min(origin.Y, origin.Y + direction.Y), math.max(origin.Y, origin.Y + direction.Y)
+	local left, right = math.min(origin.X, origin.X + direction.X), math.max(origin.X, origin.X + direction.X)
+	local back, front = math.min(origin.Z, origin.Z + direction.Z), math.max(origin.Z, origin.Z + direction.Z)
 	local best, bestEntry = 1.0000001, nil
-	for _, entry in solids do
-		if entry.On and entry.High >= low and entry.Low <= high then
+	local list = if low // BAND == high // BAND then bands[low // BAND] or {} else solids
+	for _, entry in list do
+		if
+			entry.Left <= right
+			and entry.Right >= left
+			and entry.Back <= front
+			and entry.Front >= back
+			and entry.On
+			and entry.High >= low
+			and entry.Low <= high
+		then
 			local d = origin - entry.C
 			local enter, leave = 0, best
 			local ok = true
@@ -191,9 +218,9 @@ local function raycast(_, origin, direction, _params)
 	return nil
 end
 
--- The path around the pool in local floor coordinates.
+-- The path around the pool in local floor coordinates. Only the bots use it.
 local ROUTE = {
-	{ -558, 0 },
+	{ -533, 0 },
 	{ -400, -16 },
 	{ -414, -236 },
 	{ -221, -330 },
@@ -201,7 +228,7 @@ local ROUTE = {
 	{ 221, -330 },
 	{ 414, -236 },
 	{ 374, 20 },
-	{ 558, 0 },
+	{ 533, 0 },
 }
 local floorNow = 0
 local function turned(point, floor)
@@ -221,12 +248,120 @@ local function nearestRoute(position, floor)
 	end
 	return index
 end
+-- Robots walk around walls like in Roblox: a grid of the floor, and per goal the walking distance of every cell to it.
+local CELL, SIDE = 6, 92 -- the grid reaches from -SIDE to SIDE cells
+local WIDTH = 2 * SIDE + 1
+local grids, fields, fieldCount = {}, {}, 0
+local function cellOf(value)
+	return math.clamp(math.round(value / CELL), -SIDE, SIDE) + SIDE
+end
+local function gridOf(floor)
+	if grids[floor] then
+		return grids[floor]
+	end
+	local y = floor * 192
+	local ground, blocked = {}, {}
+	for _, entry in solids do
+		local isGround = entry.High > y - 1.5 and entry.High <= y + 2.6
+		local isWall = entry.High > y + 2.6 and entry.Low < y + 7
+		if entry.On and (isGround or isWall) then
+			local room = if isWall then 2 else 0 -- half a robot
+			local reachX = math.abs(entry.X.X) * entry.H.X
+				+ math.abs(entry.Y.X) * entry.H.Y
+				+ math.abs(entry.Z.X) * entry.H.Z
+			local reachZ = math.abs(entry.X.Z) * entry.H.X
+				+ math.abs(entry.Y.Z) * entry.H.Y
+				+ math.abs(entry.Z.Z) * entry.H.Z
+			for i = cellOf(entry.C.X - reachX - room), cellOf(entry.C.X + reachX + room) do
+				for j = cellOf(entry.C.Z - reachZ - room), cellOf(entry.C.Z + reachZ + room) do
+					local d = Vector3.new((i - SIDE) * CELL - entry.C.X, 0, (j - SIDE) * CELL - entry.C.Z)
+					local inside = true
+					for _, axis in { { entry.X, entry.H.X }, { entry.Y, entry.H.Y }, { entry.Z, entry.H.Z } } do
+						-- axes that point up do not count: the height was checked above
+						if math.abs(axis[1].Y) < 0.7 and math.abs(d:Dot(axis[1])) > axis[2] + room then
+							inside = false
+						end
+					end
+					if inside then
+						(if isWall then blocked else ground)[i * WIDTH + j] = true
+					end
+				end
+			end
+		end
+	end
+	local free = {}
+	for cell in ground do
+		free[cell] = not blocked[cell] or nil
+	end
+	grids[floor] = free
+	return free
+end
+local STEPS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
+local function freeCell(free, position)
+	local i, j = cellOf(position.X), cellOf(position.Z)
+	local best, cell = math.huge, nil
+	for a = math.max(0, i - 3), math.min(2 * SIDE, i + 3) do
+		for b = math.max(0, j - 3), math.min(2 * SIDE, j + 3) do
+			local far = (a - i) ^ 2 + (b - j) ^ 2
+			if far < best and free[a * WIDTH + b] then
+				best, cell = far, a * WIDTH + b
+			end
+		end
+	end
+	return cell
+end
+local function fieldTo(free, floor, goal)
+	local key = floor * 100000 + goal
+	if fields[key] then
+		return fields[key]
+	end
+	if fieldCount > 60 then
+		fields, fieldCount = {}, 0
+	end
+	local far = { [goal] = 0 }
+	local list, at = { goal }, 1
+	while at <= #list do
+		local cell = list[at]
+		at += 1
+		local i, j = cell // WIDTH, cell % WIDTH
+		for index, move in STEPS do
+			local a, b = i + move[1], j + move[2]
+			local other = a * WIDTH + b
+			if a >= 0 and b >= 0 and a <= 2 * SIDE and b <= 2 * SIDE and free[other] and not far[other] then
+				if index <= 4 or (free[a * WIDTH + j] and free[i * WIDTH + b]) then
+					far[other] = far[cell] + 1
+					table.insert(list, other)
+				end
+			end
+		end
+	end
+	fields[key] = far
+	fieldCount += 1
+	return far
+end
 local function routeBetween(from, to, floor)
-	local a, b = nearestRoute(from, floor), nearestRoute(to, floor)
+	local free = gridOf(floor)
+	local cell, goal = freeCell(free, from), freeCell(free, to)
+	if not cell or not goal then
+		return nil
+	end
+	local far = fieldTo(free, floor, goal)
+	if not far[cell] then
+		return nil
+	end
 	local list = {}
-	for i = a, b, if b >= a then 1 else -1 do
-		local point = ROUTE[i]
-		table.insert(list, turned(point, floor))
+	while cell ~= goal do
+		local i, j = cell // WIDTH, cell % WIDTH
+		local best, nextCell = far[cell], cell
+		for index, move in STEPS do
+			local other = (i + move[1]) * WIDTH + j + move[2]
+			local open = index <= 4 or (free[(i + move[1]) * WIDTH + j] and free[i * WIDTH + j + move[2]])
+			if open and far[other] and far[other] < best then
+				best, nextCell = far[other], other
+			end
+		end
+		cell = nextCell
+		table.insert(list, Vector3.new((cell // WIDTH - SIDE) * CELL, floor * 192, (cell % WIDTH - SIDE) * CELL))
 	end
 	table.insert(list, to)
 	return list
@@ -541,6 +676,7 @@ for _, item in workspace.Map:GetDescendants() do
 		end
 	end
 end
+fillBands()
 print(`Map: {partCount} parts, {#solids} solid`)
 
 ---------------------------------------------------------------- players
@@ -709,7 +845,7 @@ local function solveGoal(bot, index)
 	return positionOf(marker(floorNow, "Station" .. bot.Station))
 end
 
-local function think(bot, index, _dt)
+local function think(bot, index, dt)
 	local player = bot.Player
 	local root = PlayerService.root(player)
 	if PlayerService.state(player) ~= "Alive" or not root then
@@ -719,6 +855,17 @@ local function think(bot, index, _dt)
 		return nil
 	end
 	local phase = RunState.get("Phase")
+
+	-- People catch their breath before they start a machine or wake the boss, but not for ever: the water rises.
+	local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+	local function rested()
+		bot.Rest = (bot.Rest or 0) + dt
+		if humanoid.Health >= 90 or bot.Rest > 25 then
+			bot.Rest = 0
+			return true
+		end
+		return false
+	end
 
 	-- Help a friend first.
 	for _, other in bots do
@@ -768,10 +915,18 @@ local function think(bot, index, _dt)
 			local panel = marker(floorNow, "LiftPanel")
 			return positionOf(panel),
 				function()
-					if (player:GetAttribute("Fuses") or 0) > 0 then
+					if (player:GetAttribute("Fuses") or 0) > 0 and (inserted + 1 < 3 or rested()) then
 						press(bot, panel)
 					end
 				end
+		end
+		local machine = marker(floorNow, "Charger" .. bot.Station)
+		if machine:GetAttribute("State") == "Armed" and index == 1 then
+			return positionOf(machine), function()
+				if rested() then
+					press(bot, machine)
+				end
+			end
 		end
 		if label == "" then
 			return solveGoal(bot, index)
@@ -847,7 +1002,7 @@ local function step()
 	then
 		watchSequence(puzzle)
 	end
-	local current = string.match(RunState.get("BeaconText") or "", "STATION (%d)")
+	local current = string.match(RunState.get("BeaconText") or "", "TECH ROOM (%d)")
 	stationNow = if current then tonumber(current) else stationNow
 	local standing = 0
 	for _, bot in table.clone(bots) do

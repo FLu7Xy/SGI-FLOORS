@@ -48,6 +48,9 @@ local SAME_FLOOR = 24 -- height difference that still counts as the same floor
 
 local robots: { Robot } = {}
 local queue: { { Kind: string, At: number } } = {}
+-- Robots that keep coming until stopWaves(): waves while a machine fills, single robots on the way.
+type Stream = { Points: number, Every: number, MaxAlive: number, NextAt: number }
+local stream: Stream? = nil
 local folder: Folder
 local worldParams = RaycastParams.new() -- walls and floors only
 local random = Random.new()
@@ -299,8 +302,7 @@ local function think(robot: Robot, config: EnemyConfig.Enemy, now: number)
 end
 
 -- Queues a wave that arrives in groups.
-function EnemyService.startWave(baseBudget: number, players: number)
-	local budget = WavePlanner.scaledBudget(baseBudget, players, GameConfig.CoopScaling.WaveBudget)
+local function queueWave(budget: number)
 	local mix = EnemyConfig.FloorMix[currentFloor] or EnemyConfig.FloorMix[#EnemyConfig.FloorMix]
 	local list = WavePlanner.plan(budget, mix, EnemyConfig.Enemies, random)
 	local groups = WavePlanner.split(list, math.ceil(#list / 3))
@@ -309,6 +311,35 @@ function EnemyService.startWave(baseBudget: number, players: number)
 			table.insert(queue, { Kind = kind, At = os.clock() + (index - 1) * EnemyConfig.SpawnGroupSeconds })
 		end
 	end
+end
+
+-- Waves without a break until stopWaves(). The next one only comes when there is room for it.
+function EnemyService.startWaves(points: number, players: number)
+	table.clear(queue)
+	stream = {
+		Points = WavePlanner.scaledBudget(points, players, GameConfig.CoopScaling.WaveBudget),
+		Every = EnemyConfig.WaveEverySeconds,
+		MaxAlive = EnemyConfig.MaxAlive,
+		NextAt = os.clock(),
+	}
+end
+
+-- One robot now and then, never many at once, until stopWaves().
+function EnemyService.startTrickle(players: number)
+	local trickle = EnemyConfig.Trickle
+	table.clear(queue)
+	stream = {
+		Points = trickle.Points,
+		Every = trickle.EverySeconds,
+		MaxAlive = trickle.MaxAlive + (players - 1) * trickle.MorePerPlayer,
+		NextAt = os.clock() + trickle.EverySeconds,
+	}
+end
+
+-- Nobody new comes. Robots that are here stay.
+function EnemyService.stopWaves()
+	stream = nil
+	table.clear(queue)
 end
 
 local function spawnPoint(): Vector3?
@@ -340,6 +371,15 @@ end
 function EnemyService.step(_deltaTime: number)
 	local now = os.clock()
 	refreshParams()
+	local coming = stream
+	if coming and now >= coming.NextAt then
+		if EnemyService.count() + #queue < coming.MaxAlive then
+			coming.NextAt = now + coming.Every
+			queueWave(coming.Points)
+		else
+			coming.NextAt = now + 1 -- full: look again soon
+		end
+	end
 	for index = #queue, 1, -1 do
 		if now >= queue[index].At and EnemyService.count() < EnemyConfig.MaxAlive then
 			local entry = table.remove(queue, index) :: any
@@ -360,7 +400,7 @@ function EnemyService.step(_deltaTime: number)
 end
 
 function EnemyService.clear()
-	table.clear(queue)
+	EnemyService.stopWaves()
 	for _, robot in table.clone(robots) do
 		EnemyService.remove(robot)
 	end
